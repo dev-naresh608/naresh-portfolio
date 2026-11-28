@@ -198,7 +198,7 @@ export const Contact = () => {
 
         <ScrollSlide
           from={{ x: 240, y: 90, rotate: 5 }}
-          className="rounded-2xl border border-line bg-card p-6 shadow-[0_30px_60px_-42px_rgba(27,26,23,0.35)] sm:p-9"
+          className="rounded-2xl border border-line bg-card p-6 surface shadow-[var(--card-shadow)] sm:p-9"
         >
           <div aria-live="polite" className="sr-only">
             {status === 'submitting' && 'Sending message.'}
@@ -215,7 +215,7 @@ export const Contact = () => {
                   transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.1 }}
                   className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink"
                 >
-                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="#F6F4EF" strokeWidth="2" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="h-6 w-6 text-paper" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                     <m.path
                       d="M5 12.5l4.5 4.5L19 7.5"
                       strokeLinecap="round"

@@ -6,6 +6,7 @@ import { ScrollToTop } from './components/common/ScrollToTop';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { scrollToTarget, startSmoothScroll } from './lib/smoothScroll';
+import { useThemeVersion } from './lib/theme';
 
 const SupplyNestCaseStudy = lazy(() =>
   import('./pages/projects/SupplyNestCaseStudy').then((mod) => ({ default: mod.SupplyNestCaseStudy })),
@@ -33,6 +34,7 @@ const resetScroll = () => {
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const themeVersion = useThemeVersion();
 
   return (
     <AnimatePresence mode="wait" initial={false} onExitComplete={resetScroll}>
@@ -40,27 +42,30 @@ const AnimatedRoutes = () => {
         {/* Page change: a dark curtain rises over the old page, then lifts off the new one. */}
         <m.div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[60] origin-bottom bg-ink"
+          className="page-curtain pointer-events-none fixed inset-0 z-[60] origin-bottom bg-ink"
           initial={{ scaleY: 0 }}
           animate={{ scaleY: 0 }}
           exit={{ scaleY: 1, transition: { duration: 0.5, ease: CURTAIN_EASE } }}
         />
         <m.div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[60] origin-top bg-ink"
+          className="page-curtain pointer-events-none fixed inset-0 z-[60] origin-top bg-ink"
           initial={{ scaleY: 1 }}
           animate={{ scaleY: 0, transition: { duration: 0.6, ease: CURTAIN_EASE, delay: 0.05 } }}
           exit={{ scaleY: 0, transition: { duration: 0 } }}
         />
 
-        <Suspense fallback={<LoadingFallback />}>
-          <Routes location={location}>
-            <Route path="/" element={<Home />} />
-            <Route path="/resume" element={<Resume />} />
-            <Route path="/projects/supplynest" element={<SupplyNestCaseStudy />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        {/* data-ripple: the Water UI bends this content like water on a tap. */}
+        <div data-ripple="">
+          <Suspense fallback={<LoadingFallback />}>
+            <Routes location={location}>
+              <Route path="/" element={<Home key={themeVersion} />} />
+              <Route path="/resume" element={<Resume />} />
+              <Route path="/projects/supplynest" element={<SupplyNestCaseStudy />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </div>
       </m.div>
     </AnimatePresence>
   );

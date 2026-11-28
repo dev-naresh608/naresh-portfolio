@@ -9,6 +9,7 @@ import { MailIcon } from '../common/Icons';
 import { Magnetic } from '../common/Magnetic';
 import { SocialIcons } from '../common/SocialIcons';
 import { SplitText } from '../common/SplitText';
+import { BrandMark } from '../common/BrandMark';
 import { Roll } from '../common/Roll';
 
 const facts = [
@@ -47,23 +48,21 @@ export const Hero = () => {
       <m.div
         aria-hidden="true"
         style={{ x: gx, y: gy }}
-        className="pointer-events-none absolute left-0 top-0 -z-10 -ml-[24rem] -mt-[24rem] h-[48rem] w-[48rem] rounded-full bg-[radial-gradient(circle,rgba(160,64,31,0.14)_0%,rgba(160,64,31,0.05)_35%,transparent_65%)]"
+        className="pointer-events-none absolute left-0 top-0 -z-10 -ml-[24rem] -mt-[24rem] h-[48rem] w-[48rem] rounded-full bg-[radial-gradient(circle,var(--glow-strong)_0%,var(--glow-soft)_35%,transparent_65%)]"
       />
 
       <div className="container-page pb-20 pt-12 sm:pb-24 sm:pt-20 lg:pt-24">
         <m.div style={{ y: topY }}>
           <m.div {...enterWhen(play, 0)} className="flex items-center gap-4">
-            {/* Monogram avatar in the site's colours (no photo). */}
+            {/* NC mark, animated in the current UI style (see BrandMark). */}
             <m.div
               aria-hidden="true"
               initial={{ clipPath: 'circle(0% at 50% 50%)', scale: 1.35 }}
-              animate={play ? { clipPath: 'circle(50% at 50% 50%)', scale: 1 } : undefined}
+              animate={play ? { clipPath: 'circle(100% at 50% 50%)', scale: 1 } : undefined}
               transition={{ duration: 1.1, ease: EASE, delay: 0.1 }}
-              className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink ring-1 ring-line"
+              className="relative shrink-0"
             >
-              <span className="absolute inset-0 bg-[radial-gradient(circle_at_28%_24%,rgba(226,135,95,0.6),transparent_62%)]" />
-              <span className="absolute bottom-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-accent-bright" />
-              <span className="relative font-serif text-lg font-semibold tracking-tight text-paper">NC</span>
+              <BrandMark size={56} />
             </m.div>
             <div>
               <h1 id="intro-heading" className="font-medium text-ink">

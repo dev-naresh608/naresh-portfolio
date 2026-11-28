@@ -42,7 +42,7 @@ export const Intro = () => {
           key="intro"
           aria-hidden="true"
           exit={{ y: '-100%', transition: { duration: 0.95, ease: CURTAIN_EASE } }}
-          className="fixed inset-0 z-[80] bg-ink text-paper"
+          className="intro-screen fixed inset-0 z-[80] bg-ink text-paper"
         >
           <div className="container-page flex h-full flex-col justify-between py-8 sm:py-10">
             <m.div {...enter(0.1)} className="flex justify-between text-sm text-night-muted">

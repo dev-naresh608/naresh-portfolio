@@ -80,7 +80,7 @@ export const Navbar = () => {
 
   return (
     <header
-      className={`sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${
+      className={`site-header sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${
         scrolled || open ? 'border-line bg-paper/95 lg:bg-paper/85 lg:backdrop-blur-md' : 'border-transparent bg-paper'
       }`}
     >

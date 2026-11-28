@@ -101,12 +101,12 @@ const ProjectCard = ({ project, index }) => {
     <m.article
       ref={ref}
       {...revealFrom(index % 2 === 0 ? 'left' : 'right', 0, 80)}
-      className="lift relative space-y-4 overflow-hidden border border-ink bg-card p-6 sm:p-8"
+      className="surface lift relative space-y-4 overflow-hidden border border-ink bg-card p-6 sm:p-8"
     >
       <m.span
         aria-hidden="true"
         style={{ y: numberY }}
-        className="pointer-events-none absolute -right-2 -top-6 select-none font-serif text-[8rem] font-semibold leading-none text-transparent [-webkit-text-stroke:1px_rgba(27,26,23,0.08)] sm:text-[11rem]"
+        className="pointer-events-none absolute -right-2 -top-6 select-none font-serif text-[8rem] font-semibold leading-none text-transparent [-webkit-text-stroke:1px_var(--ghost-stroke)] sm:text-[11rem]"
       >
         {num(index)}
       </m.span>
@@ -199,7 +199,7 @@ export const Resume = () => {
         <m.span
           aria-hidden="true"
           style={{ y: ghostY }}
-          className="pointer-events-none absolute -top-4 right-0 -z-10 hidden select-none font-serif text-[13rem] font-semibold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_rgba(27,26,23,0.07)] lg:block"
+          className="pointer-events-none absolute -top-4 right-0 -z-10 hidden select-none font-serif text-[13rem] font-semibold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_var(--ghost-stroke)] lg:block"
         >
           Resume
         </m.span>
@@ -350,7 +350,7 @@ export const Resume = () => {
               <m.article
                 {...revealFrom('right', 0, 80)}
                 key={role.title}
-                className={`lift border p-6 ${i === 0 ? 'border-ink bg-card' : 'border-line bg-paper-deep/40'}`}
+                className={`surface lift border p-6 ${i === 0 ? 'border-ink bg-card' : 'border-line bg-paper-deep/40'}`}
               >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                   <span className="font-mono text-xs font-bold text-ink-soft">{role.period}</span>
@@ -395,7 +395,7 @@ export const Resume = () => {
                 <m.div
                   {...revealFrom(i % 2 === 0 ? 'left' : 'right', 0, 60)}
                   key={group.label}
-                  className="lift space-y-3 border border-line bg-paper-deep/50 p-4"
+                  className="surface lift space-y-3 border border-line bg-paper-deep/50 p-4"
                 >
                   <p className="border-b border-line pb-1.5 font-mono text-xs font-bold uppercase tracking-wide text-ink">
                     {group.label}
@@ -414,7 +414,7 @@ export const Resume = () => {
           <section id="education" className="grid gap-8 md:grid-cols-2">
             <div className="space-y-4">
               <SectionLabel index={4}>Education</SectionLabel>
-              <m.div {...revealFrom('left', 0.05, 70)} className="lift space-y-2 border border-ink bg-card p-5">
+              <m.div {...revealFrom('left', 0.05, 70)} className="surface lift space-y-2 border border-ink bg-card p-5">
                 <div className="flex justify-between border-b border-line pb-2 font-mono text-[11px] text-ink-muted">
                   <span>B.E. IT</span>
                   <span>{resume.education.period}</span>
@@ -441,7 +441,7 @@ export const Resume = () => {
                   <m.li
                     {...revealFrom('right', 0.08 * i, 70)}
                     key={item.title}
-                    className="lift space-y-1 border border-line bg-paper-deep/50 p-4"
+                    className="surface lift space-y-1 border border-line bg-paper-deep/50 p-4"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <p className="text-[15px] font-semibold text-ink">{item.title}</p>

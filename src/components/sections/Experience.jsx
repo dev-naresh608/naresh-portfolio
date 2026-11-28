@@ -24,11 +24,11 @@ const Timeline = ({ roles }) => {
         <m.li key={role.title} {...revealFrom('right', 0, 80)} className="relative">
           <m.span
             aria-hidden="true"
-            initial={{ scale: 0.4, backgroundColor: '#DCD6CA' }}
-            whileInView={{ scale: 1, backgroundColor: '#A0401F' }}
+            initial={{ scale: 0.3, opacity: 0.35 }}
+            whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true, margin: '0px 0px -30% 0px' }}
             transition={{ duration: 0.6, ease: EASE }}
-            className="absolute left-[calc(-2rem_-_4.5px)] top-2 h-2.5 w-2.5 rounded-full ring-4 ring-paper sm:left-[calc(-2.5rem_-_4.5px)]"
+            className="absolute left-[calc(-2rem_-_4.5px)] top-2 h-2.5 w-2.5 rounded-full bg-accent ring-4 ring-paper sm:left-[calc(-2.5rem_-_4.5px)]"
           />
 
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">

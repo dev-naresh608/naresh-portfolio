@@ -90,13 +90,13 @@ const ProjectCard = ({ project, index, total, listProgress, stack }) => {
         onPointerMove={trackSpotlight}
         onClick={onCardClick}
         data-cursor-label={primary.label}
-        className="group relative origin-top cursor-pointer overflow-hidden rounded-2xl border border-night-line bg-[#22211D] p-7 shadow-[0_-24px_60px_-30px_rgba(0,0,0,0.6)] sm:p-10 lg:p-12"
+        className="group relative origin-top cursor-pointer overflow-hidden rounded-2xl border border-night-line surface-night bg-[var(--night-card)] p-7 shadow-[var(--night-card-shadow)] sm:p-10 lg:p-12"
       >
         <SpotlightGlow tone="dark" />
         <m.span
           aria-hidden="true"
           style={{ y: numberY }}
-          className="pointer-events-none absolute -right-3 -top-8 select-none font-serif text-[9rem] font-semibold leading-none text-transparent [-webkit-text-stroke:1px_rgba(246,244,239,0.1)] sm:text-[13rem]"
+          className="pointer-events-none absolute -right-3 -top-8 select-none font-serif text-[9rem] font-semibold leading-none text-transparent [-webkit-text-stroke:1px_var(--ghost-stroke-night)] sm:text-[13rem]"
         >
           {number}
         </m.span>

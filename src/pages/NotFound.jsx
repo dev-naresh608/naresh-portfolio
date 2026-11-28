@@ -30,7 +30,7 @@ export const NotFound = () => {
       <m.div
         aria-hidden="true"
         style={{ left: glowX, top: glowY }}
-        className="pointer-events-none absolute -z-10 -ml-[20rem] -mt-[20rem] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle,rgba(160,64,31,0.12)_0%,transparent_65%)]"
+        className="pointer-events-none absolute -z-10 -ml-[20rem] -mt-[20rem] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle,var(--glow-strong)_0%,transparent_65%)]"
       />
       <m.span
         aria-hidden="true"
@@ -38,7 +38,7 @@ export const NotFound = () => {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
         style={{ x: numberX, y: numberY }}
-        className="pointer-events-none absolute right-[4%] top-1/2 -z-10 -translate-y-1/2 select-none font-serif text-[clamp(9rem,30vw,26rem)] font-semibold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_rgba(27,26,23,0.09)]"
+        className="pointer-events-none absolute right-[4%] top-1/2 -z-10 -translate-y-1/2 select-none font-serif text-[clamp(9rem,30vw,26rem)] font-semibold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_var(--ghost-stroke)]"
       >
         404
       </m.span>

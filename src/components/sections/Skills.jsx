@@ -37,7 +37,7 @@ const CardBody = ({ group, index }) => (
 );
 
 const cardClass =
-  'lift group relative h-full overflow-hidden rounded-2xl border border-line bg-card p-6 shadow-[0_24px_48px_-40px_rgba(27,26,23,0.4)] hover:border-accent/30 sm:p-7';
+  'lift group relative h-full overflow-hidden rounded-2xl border border-line bg-card p-6 surface shadow-[var(--card-shadow)] hover:border-accent/30 sm:p-7';
 
 // Each card travels in from its own direction and settles as you scroll.
 export const Skills = () => (

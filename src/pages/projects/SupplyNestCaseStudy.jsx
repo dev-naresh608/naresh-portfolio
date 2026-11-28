@@ -88,7 +88,7 @@ export const SupplyNestCaseStudy = () => {
       <m.span
         aria-hidden="true"
         style={{ y: ghostY }}
-        className="pointer-events-none absolute right-[4%] top-24 -z-10 hidden select-none font-serif text-[18rem] font-semibold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_rgba(27,26,23,0.07)] lg:block"
+        className="pointer-events-none absolute right-[4%] top-24 -z-10 hidden select-none font-serif text-[18rem] font-semibold leading-none tracking-[-0.05em] text-transparent [-webkit-text-stroke:1px_var(--ghost-stroke)] lg:block"
       >
         01
       </m.span>

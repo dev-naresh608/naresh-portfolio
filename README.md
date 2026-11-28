@@ -12,6 +12,16 @@ It has a short intro, my work experience, three projects (SupplyNest, Novexa, Ed
 - Motion for animation (loaded as a separate chunk) and Lenis for smooth scrolling
 - EmailJS for the contact form
 
+## UI styles
+
+A "Style" button (bottom right) switches the whole site between six looks: Classic, Glass, Water, Soft (neumorphism), Brutal and Aurora. Each switch plays its own full-screen effect, and the choice is remembered in the browser.
+
+- `src/lib/theme.js` holds the list of styles and the current choice.
+- `src/themes.css` has one block per style, keyed on `<html data-theme="...">`. It re-points the colour tokens and restyles shared pieces (`.surface` cards, `.site-header`, the dark Projects panel, buttons, chips, form fields).
+- `ThemeBackdrop`, `ThemeTransition` and `ThemeDock` in `src/components/layout/` draw the animated backgrounds, the switch effects and the button.
+
+To add a style: add an entry to `THEMES` in `theme.js`, a block in `themes.css`, and (optionally) a backdrop and a switch effect.
+
 Every animation respects the visitor's "reduce motion" setting: the intro, smooth scrolling, parallax and the custom cursor switch off, and content simply appears.
 - Deployed on Vercel
 

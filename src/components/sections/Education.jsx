@@ -26,7 +26,7 @@ const word = {
 // typed out, the CGPA counts up, then the coursework rises in word by word.
 export const Education = () => {
   const ref = useRef(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -18% 0px' });
+  const inView = useInView(ref, { once: true, margin: '0px 0px -6% 0px' });
   const ghostY = useParallax(ref, 60, -60);
 
   return (
@@ -35,7 +35,7 @@ export const Education = () => {
         <m.span
           aria-hidden="true"
           style={{ y: ghostY }}
-          className="pointer-events-none absolute -right-2 -top-16 -z-10 hidden select-none font-serif text-[11rem] font-semibold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_rgba(27,26,23,0.07)] lg:block"
+          className="pointer-events-none absolute -right-2 -top-16 -z-10 hidden select-none font-serif text-[11rem] font-semibold leading-none tracking-[-0.04em] text-transparent [-webkit-text-stroke:1px_var(--ghost-stroke)] lg:block"
         >
           VGEC
         </m.span>
@@ -48,23 +48,23 @@ export const Education = () => {
             className="max-w-[22ch] font-serif text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl"
           />
           <p className="font-mono text-sm text-ink-muted">
-            <Typewriter text={education.period} start={inView} delay={0.9} speed={60} />
+            <Typewriter text={education.period} start={inView} delay={0.5} speed={50} />
           </p>
         </div>
 
         <p className="mt-4 text-lg text-ink-soft">
-          <Typewriter text={`${education.institution}, ${education.location}`} start={inView} delay={1.15} speed={26} />
+          <Typewriter text={`${education.institution}, ${education.location}`} start={inView} delay={0.65} speed={22} />
         </p>
 
         <m.div
           initial={{ opacity: 0, y: 12, scale: 0.96 }}
           animate={inView ? { opacity: 1, y: 0, scale: 1 } : undefined}
-          transition={{ duration: 0.7, ease: EASE, delay: 2.1 }}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.45 }}
           className="mt-5 inline-flex items-baseline gap-2 rounded-full border border-line bg-card px-4 py-1.5"
         >
           <span className="text-sm text-ink-muted">CGPA</span>
           <span className="font-serif text-xl font-semibold text-ink">
-            <CountUp to={7.7} start={inView} delay={2.2} />
+            <CountUp to={7.7} start={inView} delay={0.55} duration={1.2} />
           </span>
           <span className="text-sm text-ink-muted">/ 10</span>
         </m.div>
@@ -73,7 +73,7 @@ export const Education = () => {
           className="mt-6 max-w-[42rem] leading-relaxed text-ink-soft"
           initial="hidden"
           animate={inView ? 'show' : 'hidden'}
-          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 2.5 } } }}
+          variants={{ hidden: {}, show: { transition: { staggerChildren: 0.03, delayChildren: 1.2 } } }}
         >
           <m.span variants={word} className="inline-block text-ink">
             Coursework:

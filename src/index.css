@@ -26,6 +26,23 @@
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+/* Values that themes (themes.css) restyle beyond the colour tokens above. */
+:root {
+  --ghost-stroke: rgba(27, 26, 23, 0.07);
+  --ghost-stroke-night: rgba(246, 244, 239, 0.1);
+  --glow-strong: rgba(160, 64, 31, 0.14);
+  --glow-soft: rgba(160, 64, 31, 0.05);
+  --avatar-glow: rgba(226, 135, 95, 0.6);
+  --spot-a: rgba(160, 64, 31, 0.16);
+  --spot-b: rgba(226, 135, 95, 0.07);
+  --spot-night: rgba(226, 135, 95, 0.14);
+  --card-shadow: 0 24px 48px -40px rgba(27, 26, 23, 0.4);
+  --lift-shadow: 0 22px 44px -28px rgba(27, 26, 23, 0.4);
+  --night-card: #22211d;
+  --night-card-shadow: 0 -24px 60px -30px rgba(0, 0, 0, 0.6);
+  --selection: #ebcdbf;
+}
+
 html {
   background-color: var(--color-paper);
   scroll-behavior: smooth;
@@ -144,7 +161,7 @@ html.lenis body {
 }
 
 ::selection {
-  background-color: #EBCDBF;
+  background-color: var(--selection);
   color: var(--color-ink);
 }
 
@@ -443,7 +460,7 @@ html.lenis body {
 
   .lift:hover {
     translate: 0 -4px;
-    box-shadow: 0 22px 44px -28px rgba(27, 26, 23, 0.4);
+    box-shadow: var(--lift-shadow);
   }
 
   /* Rolling letters on hover (see components/common/Roll.jsx) */

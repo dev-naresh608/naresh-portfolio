@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { m } from 'motion/react';
 import { SocialIcons } from '../common/SocialIcons';
 import { profile } from '../../data/profile';
-import { scrollToTarget } from '../../lib/smoothScroll';
 import { EASE } from '../../lib/motion';
 import { useParallax } from '../../lib/useParallax';
 
@@ -56,16 +55,13 @@ export const Footer = () => {
       </div>
 
       <div className="mt-6 border-t border-line">
-        <div className="container-page flex flex-col gap-3 py-6 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="container-page py-6 text-sm text-ink-muted">
           <p>
             &copy; {year} Naresh Chaudhary. Built with React, Vite and Tailwind CSS.{' '}
             <Link to="/resume" className="link">
               Resume
             </Link>
           </p>
-          <button type="button" className="link cursor-pointer self-start sm:self-auto" onClick={() => scrollToTarget(0)}>
-            Back to top
-          </button>
         </div>
       </div>
     </footer>

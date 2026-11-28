@@ -2,9 +2,9 @@
 // `group relative overflow-hidden` and onPointerMove={trackSpotlight}.
 const TONES = {
   // Light cards: the same warm accent glow as the hero.
-  light: 'radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(160,64,31,0.16), rgba(226,135,95,0.07) 40%, transparent 68%)',
+  light: 'radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--spot-a), var(--spot-b) 40%, transparent 68%)',
   // Dark cards (Projects).
-  dark: 'radial-gradient(560px circle at var(--mx, 50%) var(--my, 50%), rgba(226,135,95,0.14), transparent 45%)',
+  dark: 'radial-gradient(560px circle at var(--mx, 50%) var(--my, 50%), var(--spot-night), transparent 45%)',
 };
 
 export const SpotlightGlow = ({ tone = 'light' }) => (

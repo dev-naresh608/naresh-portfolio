@@ -11,17 +11,18 @@ export const Section = ({ id, title, ghost, children }) => {
   const ghostY = useParallax(ref, 120, -120);
 
   return (
-    <section ref={ref} id={id} aria-labelledby={`${id}-heading`} className="relative isolate overflow-clip border-t border-line">
+    <section ref={ref} id={id} aria-labelledby={`${id}-heading`} className="section-shell relative isolate overflow-clip border-t border-line">
       {ghost && (
         <m.span
           aria-hidden="true"
           style={{ y: ghostY }}
-          className="pointer-events-none absolute right-[3%] top-12 -z-10 hidden select-none whitespace-nowrap font-serif text-[13rem] font-semibold leading-none tracking-[-0.045em] text-transparent [-webkit-text-stroke:1px_rgba(27,26,23,0.06)] lg:block"
+          className="pointer-events-none absolute right-[3%] top-12 -z-10 hidden select-none whitespace-nowrap font-serif text-[13rem] font-semibold leading-none tracking-[-0.045em] text-transparent [-webkit-text-stroke:1px_var(--ghost-stroke)] lg:block"
         >
           {ghost}
         </m.span>
       )}
-      <div className="container-page grid gap-8 py-20 sm:py-28 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-14">
+      {/* section-sheet: in the Glass UI this becomes a floating sheet of glass. */}
+      <div className="section-sheet container-page grid gap-8 py-20 sm:py-28 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-14">
         <div className="md:sticky md:top-28 md:self-start">
           <SplitText
             as="h2"
