@@ -1,100 +1,121 @@
-import React, { useState, useRef } from 'react';
-import { Mail, Send, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
-import { profileData } from '../../data/profile';
-import { GithubIcon, LinkedinIcon } from '../common/Icons';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, m } from 'motion/react';
+import { Section } from '../common/Section';
+import { LocalTime } from '../common/LocalTime';
+import { SocialIcons } from '../common/SocialIcons';
+import { profile } from '../../data/profile';
 import { sendContactEmail } from '../../services/email.service';
+import { EASE, revealFrom } from '../../lib/motion';
+import { Magnetic } from '../common/Magnetic';
+import { Roll } from '../common/Roll';
 
-export const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-    company_website: '' // Honeypot field for abuse protection
-  });
+const EMPTY_FORM = { name: '', email: '', message: '', company_website: '' };
 
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [status, setStatus] = useState('idle'); // idle | submitting | success | error
-  const [genericError, setGenericError] = useState('');
-  const [cooldown, setCooldown] = useState(false);
+const fieldClass = (hasError) =>
+  `mt-1.5 block w-full rounded-md border bg-white/70 px-3.5 py-2.5 text-[15px] text-ink transition-[border-color,background-color,box-shadow] duration-200 focus:bg-white focus:shadow-[0_0_0_4px_rgba(160,64,31,0.08)] focus-visible:outline-offset-1 ${
+    hasError ? 'border-accent' : 'border-line-strong hover:border-ink-muted'
+  }`;
 
-  const nameInputRef = useRef(null);
-  const emailInputRef = useRef(null);
-  const messageInputRef = useRef(null);
+const swap = {
+  initial: { opacity: 0, y: 6 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -6 },
+  transition: { duration: 0.25, ease: EASE },
+};
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    
-    // Clear field-level validation error on user edit
-    if (fieldErrors[name]) {
-      setFieldErrors(prev => ({ ...prev, [name]: '' }));
+const CopyEmail = () => {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef(null);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${profile.email}`;
     }
   };
 
-  const validateForm = () => {
+  return (
+    <>
+      <Magnetic>
+        <button type="button" onClick={copy} className="btn btn-secondary min-w-[8.75rem]">
+        <AnimatePresence mode="wait" initial={false}>
+          <m.span key={copied ? 'copied' : 'idle'} {...swap} transition={{ duration: 0.18, ease: EASE }}>
+            {copied ? 'Copied' : 'Copy email'}
+          </m.span>
+        </AnimatePresence>
+        </button>
+      </Magnetic>
+      <span aria-live="polite" className="sr-only">
+        {copied ? 'Email address copied' : ''}
+      </span>
+    </>
+  );
+};
+
+export const Contact = () => {
+  // company_website is a honeypot: real visitors never see or fill it.
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [status, setStatus] = useState('idle'); // idle | submitting | success | error
+  const [cooldown, setCooldown] = useState(false);
+
+  const nameRef = useRef(null);
+  const emailRef = useRef(null);
+  const messageRef = useRef(null);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const validate = () => {
     const errors = {};
-    const trimmedName = formData.name.trim();
-    const trimmedEmail = formData.email.trim();
-    const trimmedMessage = formData.message.trim();
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
 
-    // Name Validation
-    if (!trimmedName) {
-      errors.name = 'Please enter your name.';
-    } else if (trimmedName.length > 80) {
-      errors.name = 'Name must be under 80 characters.';
-    }
+    if (!name) errors.name = 'Please enter your name.';
+    else if (name.length > 80) errors.name = 'Name must be under 80 characters.';
 
-    // Email Validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!trimmedEmail) {
-      errors.email = 'Please enter your email address.';
-    } else if (!emailRegex.test(trimmedEmail)) {
-      errors.email = 'Please enter a valid email address.';
-    } else if (trimmedEmail.length > 120) {
-      errors.email = 'Email address is too long.';
-    }
+    if (!email) errors.email = 'Please enter your email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'Please enter a valid email address.';
+    else if (email.length > 120) errors.email = 'Email address is too long.';
 
-    // Message Validation
-    if (!trimmedMessage) {
-      errors.message = 'Please enter a message.';
-    } else if (trimmedMessage.length < 10) {
-      errors.message = 'Your message is too short (min 10 characters).';
-    } else if (trimmedMessage.length > 2000) {
-      errors.message = 'Message must be under 2000 characters.';
-    }
+    if (!message) errors.message = 'Please enter a message.';
+    else if (message.length < 10) errors.message = 'Your message is a bit short. Please write at least 10 characters.';
+    else if (message.length > 2000) errors.message = 'Message must be under 2000 characters.';
 
     setFieldErrors(errors);
 
-    // Focus first invalid field for accessibility
-    if (errors.name && nameInputRef.current) {
-      nameInputRef.current.focus();
-    } else if (errors.email && emailInputRef.current) {
-      emailInputRef.current.focus();
-    } else if (errors.message && messageInputRef.current) {
-      messageInputRef.current.focus();
-    }
+    if (errors.name) nameRef.current?.focus();
+    else if (errors.email) emailRef.current?.focus();
+    else if (errors.message) messageRef.current?.focus();
 
     return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    // Ignore submit if currently submitting or in cooldown
     if (status === 'submitting' || cooldown) return;
 
-    // Honeypot spam check: Silent abort if bot fills hidden field
     if (formData.company_website) {
       setStatus('success');
-      setFormData({ name: '', email: '', message: '', company_website: '' });
+      setFormData(EMPTY_FORM);
       return;
     }
 
-    // Run client-side field validation
-    if (!validateForm()) return;
+    if (!validate()) return;
 
     setStatus('submitting');
-    setGenericError('');
 
     try {
       await sendContactEmail({
@@ -103,324 +124,192 @@ export const Contact = () => {
         message: formData.message.trim(),
       });
 
-      // Clear form inputs only AFTER successful delivery
       setStatus('success');
-      setFormData({ name: '', email: '', message: '', company_website: '' });
+      setFormData(EMPTY_FORM);
       setFieldErrors({});
-
-      // Set client-side submission cooldown (15s)
       setCooldown(true);
       setTimeout(() => setCooldown(false), 15000);
-
     } catch {
-      // PRESERVE user input in state upon error so user doesn't lose their text
+      // Keep what the visitor typed so they can retry or copy it.
       setStatus('error');
-      setGenericError(
-        `I couldn't send your message right now. Please try again, or email me directly at ${profileData.email}.`
-      );
     }
   };
 
-  const handleRetry = () => {
-    setStatus('idle');
-    setGenericError('');
-  };
+  const buttonLabel =
+    status === 'submitting' ? 'Sending...' : cooldown ? 'Sent, wait a few seconds' : 'Send message';
+
+  const fieldError = (id, message) => (
+    <AnimatePresence initial={false}>
+      {message && (
+        <m.p
+          id={id}
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.25, ease: EASE }}
+          className="overflow-hidden pt-1.5 text-sm text-accent"
+        >
+          {message}
+        </m.p>
+      )}
+    </AnimatePresence>
+  );
 
   return (
-    <section 
-      id="contact" 
-      className="py-16 lg:py-24 border-t border-[#DCD3BE] bg-[#FAF7F0] relative overflow-hidden"
-      aria-label="Contact Section"
-    >
-      {/* Background Blueprint Grid Line Overlay */}
-      <div className="absolute inset-0 bg-blueprint-grid opacity-30 pointer-events-none" />
+    <Section id="contact" title="Contact">
+      <div className="grid gap-14 lg:grid-cols-2 lg:gap-12">
+        <m.div {...revealFrom('left', 0, 80)}>
+          <p className="text-[17px] leading-relaxed text-ink-soft">
+            The quickest way to reach me is email. The form goes to the same inbox.
+          </p>
+          <a
+            className="link mt-6 inline-block font-serif text-[clamp(1.6rem,2.7vw,2.3rem)] leading-tight text-ink"
+            href={`mailto:${profile.email}`}
+          >
+            {profile.email}
+          </a>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <CopyEmail />
+            <SocialIcons magnetic />
+          </div>
+          <p className="mt-8 text-[15px] text-ink-muted">
+            Based in Ahmedabad, India. It&apos;s <LocalTime className="text-ink" /> here right now.
+          </p>
+        </m.div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12">
-        
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between pb-8 border-b border-[#DCD3BE] gap-4">
-          <div className="space-y-2">
-            <div className="font-mono text-xs font-semibold text-[#B8863E] tracking-widest uppercase flex items-center gap-2">
-              <span className="text-[#8A9399]">06 //</span>
-              <span>CONTACT</span>
-            </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#14212B] tracking-tight">
-              Let&apos;s build something meaningful.
-            </h2>
+        <m.div {...revealFrom('right', 0.1, 80)}>
+          <div aria-live="polite" className="sr-only">
+            {status === 'submitting' && 'Sending message.'}
+            {status === 'success' && 'Message sent.'}
+            {status === 'error' && 'The message could not be sent.'}
           </div>
 
-          <div className="font-mono text-[11px] text-[#4C5C66] bg-[#F1EBDD] px-3 py-1.5 border border-[#DCD3BE] self-start md:self-auto">
-            DIRECT CHANNEL // INQUIRIES &amp; OPPORTUNITIES
-          </div>
-        </div>
-
-        {/* Contact Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Left Direct Connect Info */}
-          <div className="lg:col-span-5 space-y-6">
-            <p className="font-body text-base text-[#4C5C66] leading-relaxed">
-              I am actively open for Software Engineering opportunities, backend architecture discussions, and full-stack development projects. Feel free to reach out directly via email or LinkedIn.
-            </p>
-
-            <div className="space-y-4 pt-2">
-              
-              {/* Direct Email Card */}
-              <a
-                href={`mailto:${profileData.email}?subject=Portfolio%20Enquiry`}
-                className="p-4 border border-[#14212B] bg-[#FAF7F0] hover:bg-[#F1EBDD] flex items-center gap-4 transition-colors group block"
-              >
-                <div className="p-3 bg-[#B8863E] text-[#FAF7F0] shrink-0">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div className="overflow-hidden">
-                  <span className="font-mono text-[10px] text-[#8A9399] uppercase tracking-wider block">
-                    PRIMARY EMAIL
-                  </span>
-                  <span className="font-mono text-sm font-semibold text-[#14212B] group-hover:text-[#B8863E] transition-colors truncate block">
-                    {profileData.email}
-                  </span>
-                </div>
-              </a>
-
-              {/* Direct GitHub Card */}
-              <a
-                href={profileData.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-4 border border-[#DCD3BE] bg-[#FAF7F0] hover:border-[#14212B] flex items-center gap-4 transition-colors group block"
-              >
-                <div className="p-3 bg-[#14212B] text-[#FAF7F0] shrink-0">
-                  <GithubIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="font-mono text-[10px] text-[#8A9399] uppercase tracking-wider block">
-                    GITHUB REPOSITORIES
-                  </span>
-                  <span className="font-mono text-xs font-semibold text-[#14212B] group-hover:text-[#33546C] transition-colors">
-                    {profileData.github.replace(/^https?:\/\//, '')}
-                  </span>
-                </div>
-              </a>
-
-              {/* Direct LinkedIn Card */}
-              <a
-                href={profileData.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-4 border border-[#DCD3BE] bg-[#FAF7F0] hover:border-[#14212B] flex items-center gap-4 transition-colors group block"
-              >
-                <div className="p-3 bg-[#33546C] text-[#FAF7F0] shrink-0">
-                  <LinkedinIcon className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="font-mono text-[10px] text-[#8A9399] uppercase tracking-wider block">
-                    LINKEDIN PROFILE
-                  </span>
-                  <span className="font-mono text-xs font-semibold text-[#14212B] group-hover:text-[#33546C] transition-colors">
-                    {profileData.linkedin.replace(/^https?:\/\//, '')}
-                  </span>
-                </div>
-              </a>
-
-            </div>
-          </div>
-
-          {/* Right Accessible Contact Form */}
-          <div className="lg:col-span-7">
-            <div className="border border-[#14212B] bg-[#FAF7F0] p-6 sm:p-8 shadow-xs relative">
-              
-              <div className="flex items-center justify-between border-b border-[#DCD3BE] pb-3 mb-6 font-mono text-xs">
-                <span className="font-semibold text-[#14212B]">FORM // TRANSMIT DIRECT MESSAGE</span>
-                <span className="text-[10px] text-[#8A9399]">EMAILJS INTEGRATED</span>
-              </div>
-
-              {/* Accessible Live Region for Screen Readers */}
-              <div aria-live="polite" className="sr-only">
-                {status === 'submitting' && 'Sending message...'}
-                {status === 'success' && 'Message sent successfully.'}
-                {status === 'error' && 'Unable to send message.'}
-              </div>
-
-              {/* Success Notification View */}
-              {status === 'success' ? (
-                <div className="p-6 border border-[#4C7A5B] bg-[#4C7A5B]/10 text-center space-y-3 font-mono text-xs">
-                  <CheckCircle2 className="w-8 h-8 text-[#4C7A5B] mx-auto" />
-                  <h3 className="font-bold text-sm text-[#14212B]">MESSAGE SENT SUCCESSFULLY</h3>
-                  <p className="text-[#4C5C66] font-body text-xs sm:text-sm">
-                    Thanks for reaching out. I&apos;ll get back to you as soon as I can.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setStatus('idle')}
-                    className="mt-2 px-4 py-2 border border-[#14212B] bg-[#FAF7F0] text-[#14212B] uppercase text-[11px] font-semibold hover:bg-[#F1EBDD] transition-colors"
-                  >
-                    Send Another Message
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  
-                  {/* Error Notification & Fallback Box */}
+          <AnimatePresence mode="wait" initial={false}>
+            {status === 'success' ? (
+              <m.div key="success" {...swap} className="rounded-md border border-line bg-white/60 p-6">
+                <p className="font-medium text-ink">Thanks, your message is on its way.</p>
+                <p className="mt-1 text-ink-soft">I&apos;ll reply to the email address you gave.</p>
+                <button type="button" onClick={() => setStatus('idle')} className="btn btn-secondary mt-5">
+                  Send another message
+                </button>
+              </m.div>
+            ) : (
+              <m.form key="form" {...swap} onSubmit={handleSubmit} noValidate className="space-y-5">
+                <AnimatePresence initial={false}>
                   {status === 'error' && (
-                    <div className="p-4 border border-[#33546C] bg-[#F1EBDD] text-[#14212B] font-mono text-xs space-y-3">
-                      <div className="flex items-start gap-2 text-[#96692B]">
-                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                        <span>{genericError}</span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-[#DCD3BE]">
+                    <m.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3, ease: EASE }}
+                      className="overflow-hidden"
+                    >
+                      <div className="rounded-md border border-accent/40 bg-accent/5 p-4 text-[15px] text-ink">
+                        <p>
+                          Sorry, the message didn&apos;t go through. Please try again, or email me directly at{' '}
+                          <a className="link" href={`mailto:${profile.email}`}>
+                            {profile.email}
+                          </a>
+                          .
+                        </p>
                         <button
                           type="button"
-                          onClick={handleRetry}
-                          className="px-3 py-1.5 border border-[#14212B] bg-[#FAF7F0] text-[#14212B] font-semibold uppercase text-[10px] flex items-center gap-1 hover:bg-[#F1EBDD]"
+                          onClick={() => setStatus('idle')}
+                          className="mt-3 cursor-pointer text-sm font-medium text-accent underline underline-offset-3"
                         >
-                          <RefreshCw className="w-3 h-3 text-[#B8863E]" />
-                          <span>Try Again</span>
+                          Dismiss
                         </button>
-
-                        <a
-                          href={`mailto:${profileData.email}?subject=Portfolio%20Enquiry`}
-                          className="px-3 py-1.5 border border-[#14212B] bg-[#14212B] text-[#FAF7F0] font-semibold uppercase text-[10px] flex items-center gap-1 hover:bg-[#33546C]"
-                        >
-                          <Mail className="w-3 h-3 text-[#E4C892]" />
-                          <span>Email me directly</span>
-                        </a>
                       </div>
-                    </div>
+                    </m.div>
                   )}
+                </AnimatePresence>
 
-                  {/* Hidden Honeypot Field for Spam Protection */}
-                  <div style={{ display: 'none' }} aria-hidden="true">
-                    <label htmlFor="company_website">Do not fill this</label>
-                    <input
-                      id="company_website"
-                      name="company_website"
-                      type="text"
-                      tabIndex="-1"
-                      value={formData.company_website}
-                      onChange={handleChange}
-                      autoComplete="off"
-                    />
-                  </div>
+                <div hidden aria-hidden="true">
+                  <label htmlFor="company_website">Leave this empty</label>
+                  <input
+                    id="company_website"
+                    name="company_website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData.company_website}
+                    onChange={handleChange}
+                  />
+                </div>
 
-                  {/* Name Input */}
-                  <div className="space-y-1">
-                    <label 
-                      htmlFor="contact-name" 
-                      className="font-mono text-xs font-semibold text-[#14212B] uppercase block"
-                    >
-                      Your Name <span className="text-[#B8863E]">*</span>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-name" className="text-[15px] font-medium text-ink">
+                      Your name
                     </label>
                     <input
-                      ref={nameInputRef}
+                      ref={nameRef}
                       id="contact-name"
                       name="name"
                       type="text"
+                      autoComplete="name"
                       required
                       aria-invalid={!!fieldErrors.name}
-                      aria-describedby={fieldErrors.name ? "name-error" : undefined}
+                      aria-describedby={fieldErrors.name ? 'name-error' : undefined}
                       value={formData.name}
                       onChange={handleChange}
-                      placeholder="e.g. Alex Rivera"
-                      className={`w-full px-3.5 py-2.5 border bg-[#F1EBDD]/50 font-body text-sm text-[#14212B] focus:bg-[#FAF7F0] focus-visible:outline-none transition-colors ${
-                        fieldErrors.name ? 'border-[#33546C] bg-red-50/20' : 'border-[#DCD3BE] focus:border-[#14212B]'
-                      }`}
+                      className={fieldClass(!!fieldErrors.name)}
                     />
-                    {fieldErrors.name && (
-                      <p id="name-error" className="font-mono text-[11px] text-[#33546C] mt-0.5">
-                        {fieldErrors.name}
-                      </p>
-                    )}
+                    {fieldError('name-error', fieldErrors.name)}
                   </div>
 
-                  {/* Email Input */}
-                  <div className="space-y-1">
-                    <label 
-                      htmlFor="contact-email" 
-                      className="font-mono text-xs font-semibold text-[#14212B] uppercase block"
-                    >
-                      Email Address <span className="text-[#B8863E]">*</span>
+                  <div>
+                    <label htmlFor="contact-email" className="text-[15px] font-medium text-ink">
+                      Your email
                     </label>
                     <input
-                      ref={emailInputRef}
+                      ref={emailRef}
                       id="contact-email"
                       name="email"
                       type="email"
+                      autoComplete="email"
                       required
                       aria-invalid={!!fieldErrors.email}
-                      aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                      aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="e.g. alex@company.com"
-                      className={`w-full px-3.5 py-2.5 border bg-[#F1EBDD]/50 font-body text-sm text-[#14212B] focus:bg-[#FAF7F0] focus-visible:outline-none transition-colors ${
-                        fieldErrors.email ? 'border-[#33546C] bg-red-50/20' : 'border-[#DCD3BE] focus:border-[#14212B]'
-                      }`}
+                      className={fieldClass(!!fieldErrors.email)}
                     />
-                    {fieldErrors.email && (
-                      <p id="email-error" className="font-mono text-[11px] text-[#33546C] mt-0.5">
-                        {fieldErrors.email}
-                      </p>
-                    )}
+                    {fieldError('email-error', fieldErrors.email)}
                   </div>
+                </div>
 
-                  {/* Message Input */}
-                  <div className="space-y-1">
-                    <label 
-                      htmlFor="contact-message" 
-                      className="font-mono text-xs font-semibold text-[#14212B] uppercase block"
-                    >
-                      Message <span className="text-[#B8863E]">*</span>
-                    </label>
-                    <textarea
-                      ref={messageInputRef}
-                      id="contact-message"
-                      name="message"
-                      rows="4"
-                      required
-                      aria-invalid={!!fieldErrors.message}
-                      aria-describedby={fieldErrors.message ? "message-error" : undefined}
-                      value={formData.message}
-                      onChange={handleChange}
-                      placeholder="Briefly describe your opportunity or inquiry..."
-                      className={`w-full px-3.5 py-2.5 border bg-[#F1EBDD]/50 font-body text-sm text-[#14212B] focus:bg-[#FAF7F0] focus-visible:outline-none transition-colors resize-none ${
-                        fieldErrors.message ? 'border-[#33546C] bg-red-50/20' : 'border-[#DCD3BE] focus:border-[#14212B]'
-                      }`}
-                    />
-                    {fieldErrors.message && (
-                      <p id="message-error" className="font-mono text-[11px] text-[#33546C] mt-0.5">
-                        {fieldErrors.message}
-                      </p>
-                    )}
-                  </div>
+                <div>
+                  <label htmlFor="contact-message" className="text-[15px] font-medium text-ink">
+                    Message
+                  </label>
+                  <textarea
+                    ref={messageRef}
+                    id="contact-message"
+                    name="message"
+                    rows={5}
+                    required
+                    aria-invalid={!!fieldErrors.message}
+                    aria-describedby={fieldErrors.message ? 'message-error' : undefined}
+                    value={formData.message}
+                    onChange={handleChange}
+                    className={`${fieldClass(!!fieldErrors.message)} resize-y`}
+                  />
+                  {fieldError('message-error', fieldErrors.message)}
+                </div>
 
-                  {/* Submit Action Button with Brass Accent */}
-                  <button
-                    type="submit"
-                    disabled={status === 'submitting' || cooldown}
-                    className="w-full py-3.5 border border-[#96692B] bg-[#B8863E] hover:bg-[#96692B] text-[#FAF7F0] font-mono text-xs font-bold tracking-wider uppercase flex items-center justify-center gap-2 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14212B] disabled:opacity-60 disabled:cursor-not-allowed"
-                  >
-                    {status === 'submitting' ? (
-                      <span>SENDING...</span>
-                    ) : cooldown ? (
-                      <span>MESSAGE SENT (COOLDOWN)</span>
-                    ) : (
-                      <>
-                        <span>SEND MESSAGE</span>
-                        <Send className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-
-                </form>
-              )}
-
-            </div>
-          </div>
-
-        </div>
-
+                <button
+                  type="submit"
+                  disabled={status === 'submitting' || cooldown}
+                  className="btn btn-primary disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <Roll text={buttonLabel} />
+                </button>
+              </m.form>
+            )}
+          </AnimatePresence>
+        </m.div>
       </div>
-    </section>
+    </Section>
   );
 };

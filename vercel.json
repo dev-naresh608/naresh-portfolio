@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/Naresh_Resume.html",
+      "destination": "/resume",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

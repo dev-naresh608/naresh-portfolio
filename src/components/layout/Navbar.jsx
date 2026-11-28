@@ -1,198 +1,197 @@
-import { Menu, X, FileText, ExternalLink } from 'lucide-react';
-import { GithubIcon } from '../common/Icons';
-import { profileData, navLinks } from '../../data/profile';
-import { useState,useEffect } from 'react';
-import { useLocation,Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { AnimatePresence, m, useScroll, useSpring } from 'motion/react';
+import { navLinks, profile } from '../../data/profile';
+import { EASE } from '../../lib/motion';
+import { scrollToTarget } from '../../lib/smoothScroll';
+import { Roll } from '../common/Roll';
+
+const sectionIds = navLinks.map((link) => link.href.slice(1));
+
+// On the home page a section link glides there in place.
+// Anywhere else it routes back to "/" first and ScrollToTop takes over.
+const SectionLink = ({ href, onHome, onClick, ...props }) => {
+  if (!onHome) return <Link to={`/${href}`} onClick={onClick} {...props} />;
+
+  const glide = (e) => {
+    e.preventDefault();
+    scrollToTarget(document.querySelector(href));
+    onClick?.(e);
+  };
+  return <a href={href} onClick={glide} {...props} />;
+};
+
+const MenuIcon = ({ open }) => (
+  <span aria-hidden="true" className="relative block h-3 w-[18px]">
+    <m.span
+      className="absolute left-0 top-0 h-[1.5px] w-full rounded-full bg-current"
+      animate={open ? { top: '50%', rotate: 45, y: '-50%' } : { top: '0%', rotate: 0, y: '0%' }}
+      transition={{ duration: 0.35, ease: EASE }}
+    />
+    <m.span
+      className="absolute bottom-0 left-0 h-[1.5px] w-full rounded-full bg-current"
+      animate={open ? { bottom: '50%', rotate: -45, y: '50%' } : { bottom: '0%', rotate: 0, y: '0%' }}
+      transition={{ duration: 0.35, ease: EASE }}
+    />
+  </span>
+);
+
 export const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
-  const isHomePage = location.pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+  const [current, setCurrent] = useState(null);
+  const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  const onHome = pathname === '/';
+  const active = onHome ? current : null;
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrolled = window.scrollY > 20;
-      setIsScrolled((prev) => (prev !== scrolled ? scrolled : prev));
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+
+      let id = null;
+      sectionIds.forEach((sectionId) => {
+        const el = document.getElementById(sectionId);
+        if (el && el.getBoundingClientRect().top <= 120) id = sectionId;
+      });
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      setCurrent(atBottom && id ? sectionIds[sectionIds.length - 1] : id);
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [pathname]);
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setMobileMenuOpen(false);
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
     };
-    if (mobileMenuOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
-  const closeMobileMenu = () => setMobileMenuOpen(false);
+  const close = () => setOpen(false);
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-        isScrolled
-          ? 'bg-[#FAF7F0]/90 backdrop-blur-md border-b border-[#DCD3BE] shadow-xs'
-          : 'bg-[#FAF7F0]/60 backdrop-blur-xs border-b border-transparent'
+      className={`sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${
+        scrolled || open ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent bg-paper'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20">
-          
-          {/* Monogram / Branding */}
-          <Link
-            to="/"
-            onClick={closeMobileMenu}
-            className="flex items-center gap-3 group focus-visible:outline-none"
-            aria-label="Naresh Chaudhary Homepage"
-          >
-            <div className="w-9 h-9 border border-[#14212B] bg-[#F1EBDD] flex items-center justify-center font-mono font-semibold text-xs tracking-wider text-[#14212B] group-hover:border-[#B8863E] group-hover:text-[#B8863E] transition-colors relative">
-              <span className="absolute -top-1 -left-1 w-1.5 h-1.5 bg-[#B8863E] opacity-0 group-hover:opacity-100 transition-opacity" />
-              NC
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display font-semibold text-base sm:text-lg text-[#14212B] leading-none tracking-tight group-hover:text-[#B8863E] transition-colors">
-                Naresh Chaudhary
-              </span>
-              <span className="font-mono text-[10px] text-[#4C5C66] tracking-wider uppercase mt-0.5">
-                Software Engineer
-              </span>
-            </div>
-          </Link>
+      <div className="container-page flex h-16 items-center justify-between">
+        <Link
+          to="/"
+          onClick={close}
+          className="font-serif text-lg font-semibold tracking-tight text-ink transition-colors duration-200 hover:text-accent"
+        >
+          Naresh Chaudhary
+        </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8" aria-label="Main Navigation">
+        <nav aria-label="Main" className="hidden items-center gap-8 lg:flex">
+          <ul className="flex items-center gap-7 text-[15px]">
             {navLinks.map((link) => {
-              const href = isHomePage ? link.href : `/${link.href}`;
+              const isActive = active === link.href.slice(1);
               return (
-                <a
-                  key={link.name}
-                  href={href}
-                  className="font-mono text-xs text-[#4C5C66] hover:text-[#14212B] tracking-wide uppercase transition-colors relative py-1 focus-visible:outline-none focus-visible:text-[#B8863E]"
-                >
-                  <span className="text-[#8A9399] mr-1 select-none">/</span>
-                  {link.name}
-                </a>
+                <li key={link.href}>
+                  <SectionLink
+                    href={link.href}
+                    onHome={onHome}
+                    aria-current={isActive ? 'true' : undefined}
+                    className={`relative py-1 transition-colors duration-200 hover:text-ink ${
+                      isActive ? 'text-ink' : 'text-ink-muted'
+                    }`}
+                  >
+                    <Roll text={link.name} />
+                    {isActive && (
+                      <m.span
+                        layoutId="nav-active"
+                        className="absolute inset-x-0 -bottom-0.5 h-px bg-ink"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                      />
+                    )}
+                  </SectionLink>
+                </li>
               );
             })}
-          </nav>
+          </ul>
+          <Link
+            to="/resume"
+            aria-current={pathname === '/resume' ? 'page' : undefined}
+            className={`btn px-3.5 py-1.5 text-sm ${pathname === '/resume' ? 'btn-primary' : 'btn-secondary'}`}
+          >
+            <Roll text="Resume" />
+          </Link>
+        </nav>
 
-          {/* Desktop Actions */}
-          <div className="hidden md:flex items-center gap-3">
-            <a
-              href={profileData.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="p-2 text-[#4C5C66] hover:text-[#14212B] transition-colors rounded-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8863E]"
-              aria-label="GitHub Profile"
-              title="GitHub Profile"
-            >
-              <GithubIcon className="w-4 h-4" />
-            </a>
-
-            <Link
-              to="/resume"
-              className="px-3 py-1.5 border border-[#DCD3BE] bg-[#F1EBDD] hover:border-[#14212B] text-[#14212B] font-mono text-xs font-medium tracking-wide transition-all duration-150 focus-visible:outline-none"
-            >
-              Resume
-            </Link>
-
-            <a
-              href={profileData.resumeUrl}
-              download="Naresh_Chaudhary_Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#14212B] bg-[#14212B] hover:bg-[#33546C] text-[#FAF7F0] font-mono text-xs font-medium tracking-wide transition-all duration-150 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B8863E]"
-              aria-label="Download Resume ATS PDF"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#E4C892]" />
-              <span>PDF</span>
-            </a>
-          </div>
-
-          {/* Mobile Menu Toggle */}
-          <div className="flex md:hidden items-center gap-2">
-            <Link
-              to="/resume"
-              className="px-2 py-1 border border-[#DCD3BE] bg-[#F1EBDD] font-mono text-[11px] text-[#14212B]"
-            >
-              Resume
-            </Link>
-
-            <a
-              href={profileData.resumeUrl}
-              download="Naresh_Chaudhary_Resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2 py-1 border border-[#14212B] bg-[#14212B] text-[#FAF7F0] font-mono text-[11px]"
-            >
-              <FileText className="w-3 h-3 text-[#E4C892]" />
-              <span>PDF</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 border border-[#DCD3BE] bg-[#F1EBDD] text-[#14212B] hover:border-[#14212B] focus-visible:outline-none"
-              aria-expanded={mobileMenuOpen}
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-
-        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          className="icon-btn h-10 w-10 lg:hidden"
+        >
+          <MenuIcon open={open} />
+        </button>
       </div>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden border-b border-[#DCD3BE] bg-[#FAF7F0] px-4 pt-3 pb-6 space-y-4 shadow-lg animate-in slide-in-from-top duration-200">
-          <div className="font-mono text-[10px] text-[#8A9399] tracking-widest uppercase pb-1 border-b border-[#DCD3BE]">
-            SYSTEM NAVIGATION
-          </div>
-          <nav className="flex flex-col gap-2">
-            {navLinks.map((link) => {
-              const href = isHomePage ? link.href : `/${link.href}`;
-              return (
-                <a
-                  key={link.name}
-                  href={href}
-                  onClick={closeMobileMenu}
-                  className="font-mono text-sm text-[#14212B] hover:text-[#B8863E] py-1.5 border-b border-[#F1EBDD] flex items-center justify-between"
-                >
-                  <span>{link.name}</span>
-                  <span className="text-xs text-[#8A9399]">→</span>
-                </a>
-              );
-            })}
-          </nav>
+      <m.div
+        aria-hidden="true"
+        style={{ scaleX: progress }}
+        className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-accent"
+      />
 
-          <div className="pt-2 flex items-center justify-between gap-4">
-            <a
-              href={profileData.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMobileMenu}
-              className="flex-1 py-2 border border-[#DCD3BE] bg-[#F1EBDD] flex items-center justify-center gap-2 font-mono text-xs text-[#14212B]"
+      <AnimatePresence initial={false}>
+        {open && (
+          <m.nav
+            key="mobile-nav"
+            id="mobile-nav"
+            aria-label="Main"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.4, ease: EASE }}
+            className="overflow-hidden border-t border-line lg:hidden"
+          >
+            <m.ul
+              className="container-page py-4"
+              initial="hidden"
+              animate="show"
+              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } } }}
             >
-              <GithubIcon className="w-4 h-4" />
-              <span>GitHub</span>
-            </a>
-            <a
-              href={profileData.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMobileMenu}
-              className="flex-1 py-2 border border-[#DCD3BE] bg-[#F1EBDD] flex items-center justify-center gap-2 font-mono text-xs text-[#14212B]"
-            >
-              <ExternalLink className="w-3.5 h-3.5 text-[#33546C]" />
-              <span>LinkedIn</span>
-            </a>
-          </div>
-        </div>
-      )}
+              {navLinks.map((link) => (
+                <m.li
+                  key={link.href}
+                  variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } } }}
+                >
+                  <SectionLink
+                    href={link.href}
+                    onHome={onHome}
+                    onClick={close}
+                    className="block py-2.5 font-serif text-2xl text-ink transition-colors hover:text-accent"
+                  >
+                    {link.name}
+                  </SectionLink>
+                </m.li>
+              ))}
+              <m.li
+                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.4 } } }}
+                className="mt-3 flex flex-wrap gap-3 border-t border-line pb-2 pt-5"
+              >
+                <Link to="/resume" onClick={close} className="btn btn-secondary text-sm">
+                  View resume
+                </Link>
+                <a href={profile.resumeUrl} download={profile.resumeFileName} className="btn btn-primary text-sm">
+                  Download PDF
+                </a>
+              </m.li>
+            </m.ul>
+          </m.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

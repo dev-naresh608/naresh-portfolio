@@ -1,423 +1,258 @@
-import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { m } from 'motion/react';
+import { siteConfig } from '../../config/site.config';
+import { enter, reveal } from '../../lib/motion';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { GithubIcon } from '../../components/common/Icons';
-import { projectsData } from '../../data/projects';
-import { isValidUrl } from '../../config/site.config';
+
+const repo = siteConfig.projects.supplyNest.repository;
+
+const Block = ({ title, children }) => (
+  <m.section {...reveal()} className="mt-16">
+    <h2 className="font-serif text-[1.75rem] font-semibold tracking-tight text-ink">{title}</h2>
+    <div className="mt-4">{children}</div>
+  </m.section>
+);
+
+const Code = ({ children }) => <code className="font-mono text-[15px] text-ink">{children}</code>;
+
+const requestSteps = [
+  'Helmet sets the security headers and the rate limiter checks how many requests the client has made.',
+  'The JWT is read from an HTTP-only cookie and verified.',
+  'RBAC middleware checks whether the user’s role is allowed to call this route.',
+  'Zod validates the body, URL params and query string. Anything malformed gets a 400 here.',
+  'The controller hands the work to the module’s service.',
+  'The service reads or writes MongoDB through Mongoose.',
+];
+
+const roles = [
+  { role: 'SuperAdmin', products: 'Full control', stock: 'Full control', users: 'Manage all roles' },
+  { role: 'Admin', products: 'Create, edit, delete', stock: 'Record, approve', users: 'Manage staff' },
+  { role: 'Manager', products: 'Create, edit', stock: 'Record, approve', users: 'Read only' },
+  { role: 'Staff', products: 'Read only', stock: 'Record transfers', users: 'No access' },
+];
+
+const schemas = [
+  { name: 'User', fields: 'name, email, passwordHash, role, status, createdAt' },
+  { name: 'Product', fields: 'sku, title, categoryId, price, quantity, imageUrl' },
+  { name: 'Transaction', fields: 'productId, userId, type (IN / OUT), delta, timestamp' },
+];
+
+const endpoints = [
+  { method: 'POST', path: '/api/v1/auth/login', note: 'Log in and set the session cookie' },
+  { method: 'GET', path: '/api/v1/products', note: 'Paginated product list' },
+  { method: 'POST', path: '/api/v1/products', note: 'Create a product (Admin, Manager)' },
+  { method: 'POST', path: '/api/v1/stock/transactions', note: 'Record a stock movement' },
+];
+
+const moduleTree = `src/modules/
+├── auth/           registration, login, cookies, password hashing
+├── users/          profiles and role assignment
+├── products/       catalog, categories, Cloudinary uploads
+├── inventory/      stock counts per branch, reorder alerts
+└── transactions/   stock movement ledger (IN and OUT)`;
+
+const stack = 'React, TypeScript, TanStack Query, Node.js, Express.js, MongoDB, Mongoose, Zod, Cloudinary, Winston';
 
 export const SupplyNestCaseStudy = () => {
-  const project = projectsData.find(p => p.slug === 'supplynest') || projectsData[0];
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+  useDocumentTitle('SupplyNest case study | Naresh Chaudhary');
 
   return (
-    <article className="py-12 sm:py-16 bg-[#FAF7F0] text-[#14212B] min-h-screen relative overflow-hidden">
-      {/* Blueprint Grid Overlay Background */}
-      <div className="absolute inset-0 bg-blueprint-grid opacity-30 pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-16">
-        
-        {/* Navigation Bar Header */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCD3BE] pb-6">
-          <Link
-            to="/#projects"
-            className="inline-flex items-center gap-2 font-mono text-xs text-[#4C5C66] hover:text-[#14212B] transition-colors focus-visible:outline-none"
-          >
-            <ArrowLeft className="w-4 h-4 text-[#B8863E]" />
-            <span>BACK TO SELECTED WORK</span>
+    <article className="container-page py-12 sm:py-16">
+      <div className="mx-auto max-w-3xl">
+        <m.div {...enter(0)}>
+          <Link to="/#projects" className="link text-[15px] text-ink-soft">
+            Back to projects
           </Link>
+        </m.div>
 
-          <div className="flex items-center gap-3 font-mono text-xs">
-            <span className="text-[#8A9399]">DOC_REF // CASE-STUDY-01</span>
-            {isValidUrl(project.github) && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1 border border-[#14212B] bg-[#FAF7F0] hover:bg-[#14212B] text-[#14212B] hover:text-[#FAF7F0] font-semibold transition-colors"
-              >
-                <GithubIcon className="w-3.5 h-3.5" />
-                <span>VIEW REPO</span>
-              </a>
-            )}
-          </div>
-        </div>
+        <header className="mt-12 border-b border-line pb-10">
+          <m.p {...enter(0.05)} className="text-sm text-ink-muted">
+            Case study
+          </m.p>
+          <m.h1
+            {...enter(0.1)}
+            className="mt-3 font-serif text-5xl font-semibold tracking-[-0.02em] text-ink sm:text-6xl"
+          >
+            SupplyNest
+          </m.h1>
+          <m.p {...enter(0.18)} className="mt-4 text-xl leading-snug text-ink-soft sm:text-2xl">
+            How the backend of an inventory system is put together
+          </m.p>
+          <m.div {...enter(0.26)} className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a className="btn btn-primary" href={repo} target="_blank" rel="noopener noreferrer">
+              <GithubIcon className="h-4 w-4" />
+              Source code
+            </a>
+            <p className="font-mono text-[13px] leading-relaxed text-ink-muted">{stack}</p>
+          </m.div>
+        </header>
 
-        {/* Hero Header Title */}
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 font-mono text-xs text-[#B8863E] font-semibold uppercase tracking-widest">
-            <span className="w-2 h-2 bg-[#B8863E]" />
-            TECHNICAL CASE STUDY // BACKEND SYSTEM ARCHITECTURE
-          </div>
-
-          <h1 className="font-display text-4xl sm:text-5xl font-bold text-[#14212B] tracking-tight">
-            SupplyNest <span className="text-[#33546C] font-normal italic">(Invora Platform)</span>
-          </h1>
-
-          <p className="font-mono text-sm sm:text-base text-[#4C5C66]">
-            Enterprise-Oriented Distribution &amp; Inventory Management System
-          </p>
-
-          {/* Quick Technical Specs Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 font-mono text-xs">
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">
-              <span className="text-[10px] text-[#8A9399] block uppercase">ARCH PATTERN</span>
-              Modular Domain Monolith
-            </div>
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">
-              <span className="text-[10px] text-[#8A9399] block uppercase">AUTH &amp; SECURITY</span>
-              HTTP-Only JWT &amp; RBAC
-            </div>
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">
-              <span className="text-[10px] text-[#8A9399] block uppercase">VALIDATION</span>
-              Zod Schema Enforcement
-            </div>
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">
-              <span className="text-[10px] text-[#8A9399] block uppercase">PERSISTENCE</span>
-              MongoDB &amp; Mongoose
-            </div>
-          </div>
-        </div>
-
-        {/* SECTION 1: PROJECT OVERVIEW */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            01 // PROJECT OVERVIEW
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Background &amp; Scope</h2>
-          <div className="font-body text-base text-[#4C5C66] leading-relaxed space-y-3">
+        <div className="text-[17px] leading-relaxed text-ink-soft">
+          <Block title="What it is">
             <p>
-              SupplyNest (Invora Platform) was architected as an enterprise-oriented distribution and inventory tracking system. In multi-branch distribution, accurate stock visibility, transactional movement logging, and role-restricted operations are essential to prevent inventory drift and unauthorized state changes.
+              SupplyNest (also called Invora Platform) is an inventory and distribution system. It tracks products, how
+              much stock each branch holds, and every movement of stock in or out. Different people in the business get
+              different permissions, from a SuperAdmin who can do everything down to Staff who can only record
+              transfers.
             </p>
-            <p>
-              The primary goal of this project was to establish a domain-isolated Node.js/Express backend capable of enforcing strict authentication, fine-grained access control, input payload validation, and immutable stock audit histories.
+            <p className="mt-4">
+              The frontend is React and TypeScript with TanStack Query for server state. Most of this write-up is about
+              the Node.js and Express backend, because that&apos;s where the interesting decisions were.
             </p>
-          </div>
-        </section>
+          </Block>
 
-        {/* SECTION 2: PROBLEM STATEMENT */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            02 // THE PROBLEM
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Operational Challenges in Inventory Systems</h2>
-          <div className="p-5 border border-[#14212B] bg-[#F1EBDD]/50 space-y-3 font-body text-sm text-[#14212B]">
-            <div className="font-mono text-xs font-semibold text-[#33546C]">KEY RISK FACTORS IDENTIFIED:</div>
-            <ul className="list-disc list-inside space-y-1.5 text-[#4C5C66]">
-              <li><strong>Permission Overreach:</strong> Unrestricted API endpoints allow unauthorized staff members to alter stock counts or delete product records.</li>
-              <li><strong>Untracked Mutations:</strong> Inbound and outbound stock adjustments lacking atomic transaction logs lead to missing audit trails.</li>
-              <li><strong>Payload Corruption:</strong> Malformed API payloads bypassing server validation compromise document database schemas.</li>
-              <li><strong>Session Interception:</strong> Weak token storage (e.g. localStorage) exposes authorization tokens to XSS attacks.</li>
+          <Block title="Problems it had to handle">
+            <ul className="bullets">
+              <li>
+                <span className="text-ink">Permissions.</span> A staff account shouldn&apos;t be able to change stock
+                counts or delete products just because the endpoint exists.
+              </li>
+              <li>
+                <span className="text-ink">Untracked changes.</span> If stock changes without a record, nobody can
+                explain later why the numbers are off.
+              </li>
+              <li>
+                <span className="text-ink">Bad input.</span> A malformed request body should never reach the database.
+              </li>
+              <li>
+                <span className="text-ink">Token theft.</span> Keeping the JWT in localStorage would expose it to any XSS
+                bug on the page.
+              </li>
             </ul>
-          </div>
-        </section>
+          </Block>
 
-        {/* SECTION 3: SYSTEM REQUIREMENTS */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            03 // REQUIREMENTS
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Functional &amp; Non-Functional Requirements</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-5 border border-[#DCD3BE] bg-[#FAF7F0]">
-              <h3 className="font-mono text-xs font-semibold text-[#14212B] uppercase mb-2">Functional Requirements</h3>
-              <ul className="font-body text-xs text-[#4C5C66] space-y-2">
-                <li>&bull; User authentication with encrypted session credentials.</li>
-                <li>&bull; 4-tier Role-Based Access Control (SuperAdmin, Admin, Manager, Staff).</li>
-                <li>&bull; Multi-category product catalog with Cloudinary image upload.</li>
-                <li>&bull; Stock movement recording with atomic transaction history.</li>
-              </ul>
-            </div>
+          <Block title="How a request moves through the backend">
+            <ol className="space-y-3">
+              {requestSteps.map((step, i) => (
+                <li key={step} className="flex gap-4">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line-strong font-mono text-xs text-ink">
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </Block>
 
-            <div className="p-5 border border-[#DCD3BE] bg-[#FAF7F0]">
-              <h3 className="font-mono text-xs font-semibold text-[#14212B] uppercase mb-2">Non-Functional Requirements</h3>
-              <ul className="font-body text-xs text-[#4C5C66] space-y-2">
-                <li>&bull; Defensive input payload validation via Zod schemas.</li>
-                <li>&bull; Secure token management using HTTP-only cookies.</li>
-                <li>&bull; Structured application logging using Winston.</li>
-                <li>&bull; Hardened HTTP response headers with Helmet.</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 4: SYSTEM ARCHITECTURE DIAGRAM */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            04 // SYSTEM ARCHITECTURE
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Layered Architecture Overview</h2>
-          
-          {/* Blueprint Diagram Card */}
-          <div className="border border-[#14212B] bg-[#F1EBDD]/70 p-6 space-y-6 relative overflow-hidden font-mono text-xs">
-            <div className="flex justify-between items-center border-b border-[#DCD3BE] pb-2 text-[10px] text-[#4C5C66]">
-              <span>SCHEMATIC // ARCH-01 LAYER MAP</span>
-              <span>SUPPLYNEST BACKEND</span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
-              <div className="p-3 border border-[#14212B] bg-[#FAF7F0]">
-                <div className="font-semibold text-[#14212B] text-xs">01 / CLIENT LAYER</div>
-                <div className="text-[10px] text-[#4C5C66]">React 19 + Vite</div>
-              </div>
-              <div className="p-3 border border-[#33546C] bg-[#33546C] text-[#FAF7F0]">
-                <div className="font-semibold text-xs">02 / GATEWAY &amp; AUTH</div>
-                <div className="text-[10px] text-[#E4C892]">Zod &bull; JWT &bull; Helmet</div>
-              </div>
-              <div className="p-3 border border-[#14212B] bg-[#FAF7F0]">
-                <div className="font-semibold text-[#14212B] text-xs">03 / DOMAIN SERVICES</div>
-                <div className="text-[10px] text-[#4C5C66]">Auth, Product, Stock</div>
-              </div>
-              <div className="p-3 border border-[#14212B] bg-[#14212B] text-[#FAF7F0]">
-                <div className="font-semibold text-xs">04 / DATA STORE</div>
-                <div className="text-[10px] text-[#DCD3BE]">MongoDB / Mongoose</div>
-              </div>
-            </div>
-
-            <div className="p-3 border border-[#DCD3BE] bg-[#FAF7F0] text-[11px] text-[#4C5C66] text-center">
-              Request Flow: HTTP Client &rarr; Helmet/RateLimiter &rarr; JWT Cookie Verify &rarr; RBAC Middleware &rarr; Zod Validator &rarr; Controller Logic &rarr; Mongoose ODM &rarr; MongoDB
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 5: BACKEND MODULE STRUCTURE */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            05 // BACKEND MODULE STRUCTURE
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Domain-Oriented Isolation</h2>
-          <p className="font-body text-sm text-[#4C5C66] leading-relaxed">
-            The backend is decoupled into independent domain folders. Each module encapsulates its routes, controllers, services, and validation schemas:
-          </p>
-
-          <div className="p-4 border border-[#14212B] bg-[#FAF7F0] font-mono text-xs space-y-2">
-            <div className="text-[#33546C] font-semibold">src/modules/</div>
-            <div className="pl-4 space-y-1 text-[#14212B]">
-              <div>├── <strong>auth/</strong> &bull; Registration, login, cookie management, password hash controllers</div>
-              <div>├── <strong>users/</strong> &bull; User profile management and permission assignment</div>
-              <div>├── <strong>products/</strong> &bull; SKU catalog, category relationships, Cloudinary upload</div>
-              <div>├── <strong>inventory/</strong> &bull; Branch stock counts, reorder alerts</div>
-              <div>└── <strong>transactions/</strong> &bull; Atomic stock movement ledgers (INBOUND / OUTBOUND)</div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 6: AUTHENTICATION FLOW */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            06 // AUTHENTICATION FLOW
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">HTTP-Only Cookie Security</h2>
-          <div className="font-body text-sm text-[#4C5C66] leading-relaxed space-y-3">
+          <Block title="How the code is organised">
             <p>
-              Authentication utilizes JSON Web Tokens (JWT) issued upon successful password validation via bcrypt. Rather than storing JWT tokens in client-side localStorage, tokens are transmitted exclusively inside <code>HTTP-only</code>, <code>SameSite=Strict</code> cookies to mitigate Cross-Site Scripting (XSS) token theft.
+              Each domain lives in its own folder with its routes, controller, service and validation schemas. Adding a
+              permission check or a new rule to one module doesn&apos;t mean touching the others.
             </p>
-          </div>
-        </section>
+            <pre className="mt-5 overflow-x-auto rounded-lg border border-line bg-white px-5 py-4 font-mono text-[13px] leading-relaxed text-ink">
+              {moduleTree}
+            </pre>
+          </Block>
 
-        {/* SECTION 7: AUTHORIZATION / RBAC */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            07 // AUTHORIZATION / RBAC
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">4-Tier Role Permission Matrix</h2>
-          
-          <div className="border border-[#14212B] bg-[#FAF7F0] overflow-x-auto">
-            <table className="w-full text-left font-mono text-xs">
-              <thead>
-                <tr className="border-b border-[#14212B] bg-[#F1EBDD] text-[#14212B]">
-                  <th className="p-3">ROLE</th>
-                  <th className="p-3">PRODUCT CATALOG</th>
-                  <th className="p-3">STOCK MOVEMENTS</th>
-                  <th className="p-3">USER MANAGEMENT</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#DCD3BE] text-[#4C5C66]">
-                <tr>
-                  <td className="p-3 font-semibold text-[#14212B]">SuperAdmin</td>
-                  <td className="p-3 text-[#4C7A5B]">Full Control</td>
-                  <td className="p-3 text-[#4C7A5B]">Full Control</td>
-                  <td className="p-3 text-[#4C7A5B]">Manage All Roles</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-semibold text-[#14212B]">Admin</td>
-                  <td className="p-3 text-[#4C7A5B]">Create / Edit / Delete</td>
-                  <td className="p-3 text-[#4C7A5B]">Record / Approve</td>
-                  <td className="p-3 text-[#33546C]">Manage Staff</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-semibold text-[#14212B]">Manager</td>
-                  <td className="p-3 text-[#33546C]">Create / Edit</td>
-                  <td className="p-3 text-[#4C7A5B]">Record / Approve</td>
-                  <td className="p-3 text-[#8A9399]">Read Only</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-semibold text-[#14212B]">Staff</td>
-                  <td className="p-3 text-[#8A9399]">Read Only</td>
-                  <td className="p-3 text-[#33546C]">Record Transfer</td>
-                  <td className="p-3 text-[#8A9399]">No Access</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* SECTION 8: INVENTORY & STOCK TRANSACTION FLOW */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            08 // INVENTORY &amp; STOCK TRANSACTIONS
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Transactional Audit Trail</h2>
-          <p className="font-body text-sm text-[#4C5C66] leading-relaxed">
-            Every inventory modification (restock, dispatch, return) generates an immutable transaction record storing product SKU, previous quantity, updated quantity, initiating user ID, and timestamp.
-          </p>
-        </section>
-
-        {/* SECTION 9: DATABASE DESIGN */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            09 // DATABASE DESIGN
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Document Schemas in MongoDB</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
-            <div className="p-4 border border-[#DCD3BE] bg-[#F1EBDD]/60 space-y-1">
-              <strong className="text-[#14212B] block">User Schema</strong>
-              <div className="text-[11px] text-[#4C5C66]">name, email, passwordHash, role, status, createdAt</div>
-            </div>
-            <div className="p-4 border border-[#DCD3BE] bg-[#F1EBDD]/60 space-y-1">
-              <strong className="text-[#14212B] block">Product Schema</strong>
-              <div className="text-[11px] text-[#4C5C66]">sku, title, categoryId, price, quantity, imageUrl</div>
-            </div>
-            <div className="p-4 border border-[#DCD3BE] bg-[#F1EBDD]/60 space-y-1">
-              <strong className="text-[#14212B] block">Transaction Schema</strong>
-              <div className="text-[11px] text-[#4C5C66]">productId, userId, type (IN/OUT), delta, timestamp</div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 10: API DESIGN */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            10 // API DESIGN
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">RESTful Endpoint Conventions</h2>
-          <div className="p-4 border border-[#14212B] bg-[#FAF7F0] font-mono text-xs space-y-2 text-[#4C5C66]">
-            <div><span className="text-[#33546C] font-semibold">POST</span> /api/v1/auth/login &bull; User Session Auth</div>
-            <div><span className="text-[#4C7A5B] font-semibold">GET</span> /api/v1/products &bull; Paginated Product Catalog</div>
-            <div><span className="text-[#33546C] font-semibold">POST</span> /api/v1/products &bull; Create Product (Admin/Manager)</div>
-            <div><span className="text-[#33546C] font-semibold">POST</span> /api/v1/stock/transactions &bull; Record Stock Movement</div>
-          </div>
-        </section>
-
-        {/* SECTION 11: VALIDATION */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            11 // VALIDATION
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Zod Schema Enforcement</h2>
-          <p className="font-body text-sm text-[#4C5C66] leading-relaxed">
-            All HTTP request bodies, URL params, and query strings pass through Zod schemas before hitting controllers, returning standardized 400 Bad Request error payloads if validation fails.
-          </p>
-        </section>
-
-        {/* SECTION 12: SECURITY DECISIONS */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            12 // SECURITY DECISIONS
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Hardening &amp; Defense-in-Depth</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs text-[#14212B]">
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">&bull; Helmet security HTTP headers</div>
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">&bull; Rate limiting against brute-force logins</div>
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">&bull; Bcrypt password hashing (salt factor 10)</div>
-            <div className="p-3 border border-[#DCD3BE] bg-[#F1EBDD]/60">&bull; No token exposure in localStorage</div>
-          </div>
-        </section>
-
-        {/* SECTION 13: LOGGING / OBSERVABILITY */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            13 // OBSERVABILITY
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Winston Structured Logging</h2>
-          <p className="font-body text-sm text-[#4C5C66] leading-relaxed">
-            Application logs are categorized into <code>error.log</code> and <code>combined.log</code> with JSON formatting, timestamps, and request context for production debugging.
-          </p>
-        </section>
-
-        {/* SECTION 14 & 15: CHALLENGES & TRADE-OFFS */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            14 &amp; 15 // CHALLENGES &amp; ENGINEERING TRADE-OFFS
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Trade-off Decisions</h2>
-          <div className="p-5 border border-[#14212B] bg-[#FAF7F0] space-y-3 font-body text-sm text-[#4C5C66] leading-relaxed">
+          <Block title="Login and sessions">
             <p>
-              <strong>Monolith vs Microservices:</strong> Chosen a domain-oriented modular monolith architecture over microservices to eliminate inter-service network overhead while maintaining clean code boundaries for early-stage development.
+              Passwords are hashed with bcrypt. After a successful login the server issues a JWT, but it never goes to
+              localStorage. It travels only in an <Code>HTTP-only</Code>, <Code>SameSite=Strict</Code> cookie, so page
+              scripts can&apos;t read it.
             </p>
+          </Block>
+
+          <Block title="Roles and permissions">
+            <div className="overflow-x-auto rounded-lg border border-line bg-white">
+              <table className="w-full min-w-[34rem] text-left text-[15px]">
+                <thead className="border-b border-line text-sm text-ink-muted">
+                  <tr>
+                    <th scope="col" className="px-4 py-3 font-medium">Role</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Products</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Stock movements</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Users</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {roles.map((row) => (
+                    <tr key={row.role} className="transition-colors hover:bg-paper/70">
+                      <th scope="row" className="px-4 py-3 font-medium text-ink">{row.role}</th>
+                      <td className="px-4 py-3">{row.products}</td>
+                      <td className="px-4 py-3">{row.stock}</td>
+                      <td className="px-4 py-3">{row.users}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Block>
+
+          <Block title="Stock movements">
             <p>
-              <strong>NoSQL vs SQL:</strong> MongoDB document schemas were chosen for rapid iteration, using Mongoose schema validation to emulate strict relational constraints where needed.
+              Every change to inventory, whether it&apos;s a restock, a dispatch or a return, writes a transaction record
+              with the product SKU, the quantity before and after, the user who made the change and a timestamp.
+              Records are never edited afterwards, so the history always adds up to the current count.
             </p>
-          </div>
-        </section>
+          </Block>
 
-        {/* SECTION 16 & 17: LESSONS & FUTURE IMPROVEMENTS */}
-        <section className="space-y-4 border-t border-[#DCD3BE] pt-8">
-          <div className="font-mono text-xs font-semibold text-[#33546C] tracking-wider uppercase">
-            16 &amp; 17 // LESSONS &amp; NEXT STEPS
-          </div>
-          <h2 className="font-display text-2xl font-bold text-[#14212B]">Retrospective &amp; Roadmap</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 font-body text-sm text-[#4C5C66]">
-            <div className="p-5 border border-[#DCD3BE] bg-[#F1EBDD]/60 space-y-2">
-              <strong className="font-mono text-xs text-[#14212B] block uppercase">What I Learned</strong>
-              <p className="text-xs leading-relaxed">
-                Structuring backend applications around domain boundaries early simplifies adding permission checks and schema validation without refactoring core routes later.
-              </p>
-            </div>
+          <Block title="Data model">
+            <dl className="divide-y divide-line border-y border-line">
+              {schemas.map((schema) => (
+                <div key={schema.name} className="grid gap-1 py-3.5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
+                  <dt className="font-medium text-ink">{schema.name}</dt>
+                  <dd className="font-mono text-[14px] text-ink-soft">{schema.fields}</dd>
+                </div>
+              ))}
+            </dl>
+          </Block>
 
-            <div className="p-5 border border-[#DCD3BE] bg-[#F1EBDD]/60 space-y-2">
-              <strong className="font-mono text-xs text-[#14212B] block uppercase">Future Improvements</strong>
-              <p className="text-xs leading-relaxed">
-                Add Redis caching layer for product catalog queries and implement WebSocket notifications for real-time stock alert thresholds.
-              </p>
-            </div>
-          </div>
-        </section>
+          <Block title="API">
+            <ul className="divide-y divide-line border-y border-line">
+              {endpoints.map((ep) => (
+                <li
+                  key={`${ep.method} ${ep.path}`}
+                  className="grid gap-1 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:gap-6"
+                >
+                  <code className="font-mono text-[14px] text-ink">
+                    <span className="mr-2 font-medium text-accent">{ep.method}</span>
+                    {ep.path}
+                  </code>
+                  <span className="text-[15px]">{ep.note}</span>
+                </li>
+              ))}
+            </ul>
+          </Block>
 
-        {/* SECTION 18: REPOSITORY CTA */}
-        <section className="border-t border-[#DCD3BE] pt-12 text-center space-y-6">
-          <div className="space-y-2">
-            <h2 className="font-display text-3xl font-bold text-[#14212B]">Inspect the Source Code</h2>
-            <p className="font-mono text-xs text-[#4C5C66]">
-              SupplyNest repository is available on GitHub for code review.
+          <Block title="Errors and logging">
+            <p>
+              Validation failures come back as a standard 400 response, and every other error goes through one central
+              error handler instead of being handled differently in each route. Winston writes JSON logs with timestamps
+              and request context into <Code>error.log</Code> and <Code>combined.log</Code>.
             </p>
-          </div>
+          </Block>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            {isValidUrl(project.github) && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 border border-[#14212B] bg-[#14212B] hover:bg-[#33546C] text-[#FAF7F0] font-mono text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs"
-              >
-                <GithubIcon className="w-4 h-4 text-[#E4C892]" />
-                <span>Explore SupplyNest Repository</span>
-              </a>
-            )}
+          <Block title="Trade-offs">
+            <p>
+              <span className="text-ink">A modular monolith instead of microservices.</span> One deployable app with
+              strict folders per domain keeps the code boundaries clean without the network calls and deployment work
+              that separate services would add at this size.
+            </p>
+            <p className="mt-4">
+              <span className="text-ink">MongoDB instead of SQL.</span> Document schemas were quicker to change while
+              the model was still moving, and Mongoose schema validation covers the constraints a relational database
+              would normally enforce, where they matter.
+            </p>
+          </Block>
 
-            <Link
-              to="/#projects"
-              className="inline-flex items-center gap-2 px-6 py-3 border border-[#14212B] bg-[#FAF7F0] hover:bg-[#F1EBDD] text-[#14212B] font-mono text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs"
-            >
-              <ArrowLeft className="w-4 h-4 text-[#B8863E]" />
-              <span>Back to Portfolio Home</span>
-            </Link>
-          </div>
-        </section>
+          <Block title="What I learned, and what's next">
+            <p>
+              Splitting the backend by domain early made it easy to add permission checks and validation later without
+              rewriting routes. Next I&apos;d like to add Redis caching for product queries and WebSocket notifications
+              when stock drops below a threshold.
+            </p>
+          </Block>
+        </div>
 
+        <m.div {...reveal()} className="mt-20 flex flex-wrap items-center gap-3 border-t border-line pt-8">
+          <a className="btn btn-primary" href={repo} target="_blank" rel="noopener noreferrer">
+            <GithubIcon className="h-4 w-4" />
+            View the source code
+          </a>
+          <Link className="btn btn-secondary" to="/#projects">
+            Back to the portfolio
+          </Link>
+        </m.div>
       </div>
     </article>
   );

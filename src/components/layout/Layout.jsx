@@ -1,23 +1,22 @@
-import React from 'react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import { Cursor } from './Cursor';
+import { Intro } from './Intro';
 
-export const Layout = ({ children }) => {
-  return (
-    <div className="min-h-screen flex flex-col bg-[#FAF7F0] text-[#14212B] font-body relative selection:bg-[#E4C892] selection:text-[#14212B]">
-      {/* Blueprint Grid Overlay background */}
-      <div className="absolute inset-0 bg-blueprint-grid opacity-40 pointer-events-none z-0" />
-      
-      {/* Top Header Navigation */}
-      <Navbar />
-
-      {/* Main Page Content */}
-      <main className="flex-grow pt-16 sm:pt-20 relative z-10">
-        {children}
-      </main>
-
-      {/* Footer */}
-      <Footer />
-    </div>
-  );
-};
+export const Layout = ({ children }) => (
+  <div className="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-paper"
+    >
+      Skip to content
+    </a>
+    <Navbar />
+    <main id="main" className="flex-1">
+      {children}
+    </main>
+    <Footer />
+    <Cursor />
+    <Intro />
+  </div>
+);

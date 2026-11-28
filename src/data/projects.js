@@ -1,156 +1,55 @@
 import { siteConfig } from '../config/site.config';
 
-export const projectsData = [
+export const projects = [
   {
-    id: "01",
-    slug: "supplynest",
-    name: "SupplyNest",
-    subtitle: "Invora Platform",
-    tagline: "Enterprise Distribution & Inventory Management System",
-    description:
-      "A domain-oriented inventory and supply chain tracking system featuring strict Role-Based Access Control (RBAC), multi-module backend isolation, and complete transactional audit logging.",
-    longDescription:
-      "SupplyNest (Invora Platform) was architected to address complex operational logistics in inventory distribution. It decouples business logic into modular backend services—Authentication, Inventory, Product Management, Role Authorization, and Stock Transactions—ensuring clear boundaries and independent maintainability.",
-    stack: [
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "Mongoose",
-      "React",
-      "Vite",
-      "Zod",
-      "Cloudinary",
-      "Winston",
+    slug: 'supplynest',
+    name: 'SupplyNest',
+    kind: 'Distribution and inventory management platform',
+    resumeTitle: 'Distribution & Inventory Management Platform',
+    summary:
+      'An inventory system for a distribution business. It keeps track of products, stock levels and every stock movement, and each role (SuperAdmin, Admin, Manager, Staff) only gets the actions it is supposed to have.',
+    points: [
+      'Built a full-stack MERN application covering product management, inventory operations, stock transactions, authentication and role-based access.',
+      'Developed a modular React and TypeScript frontend with reusable components, protected routes and TanStack Query for server state.',
+      'Designed REST APIs on Express.js with MongoDB and Mongoose models for auth, products, inventory and stock transactions, with RBAC, request validation and centralized error handling.',
     ],
-    github: siteConfig.projects.supplyNest.repository,
-    demo: null,
-    hasCaseStudy: true,
-    caseStudyUrl: "/projects/supplynest",
-    featured: true,
-    highlights: [
-      {
-        title: "Modular Domain Architecture",
-        detail:
-          "Strict separation into decoupled backend modules: Auth, Inventory, Products, RBAC, and Transactions.",
-      },
-      {
-        title: "Granular RBAC",
-        detail:
-          "Hierarchical permissions tailored across SuperAdmin, Admin, Manager, and Staff roles.",
-      },
-      {
-        title: "Defense-in-Depth Security",
-        detail:
-          "JWT authentication via HTTP-only secure cookies, bcrypt password hashing, API rate limiting, and Helmet headers.",
-      },
-      {
-        title: "Observability & Auditability",
-        detail:
-          "Structured error and transaction logging with Winston; full audit trail for stock movements.",
-      },
-    ],
-    architectureNodes: [
-      { name: "Auth Module", type: "JWT / Cookie", status: "Secure" },
-      { name: "RBAC Engine", type: "Middleware", status: "Active" },
-      { name: "Stock Ledger", type: "Atomic Docs", status: "Audited" },
-      { name: "Media Service", type: "Cloudinary", status: "External" },
-    ],
+    stack: ['React', 'TypeScript', 'TanStack Query', 'Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'Zod', 'Cloudinary', 'Winston'],
+    links: {
+      code: siteConfig.projects.supplyNest.repository,
+      caseStudy: '/projects/supplynest',
+    },
   },
   {
-    id: "02",
-    slug: "edgesync",
-    name: "EdgeSync",
-    subtitle: "Distributed Systems Prototype",
-    tagline:
-      "Geographically Separated Edge Content Routing & Failover Architecture",
-    description:
-      "An experimental exploration of distributed content delivery concepts, health-checked request routing, automated retry/fallback mechanisms, and inter-node security.",
-    longDescription:
-      "edgeSync explores core distributed systems primitives. Designed to simulate multi-region request handling, it investigates how edge routing nodes evaluate upstream origin latency, manage automated failover under simulated server failures, and authenticate inter-node traffic securely.",
-    stack: [
-      "Node.js",
-      "Express.js",
-      "JavaScript",
-      "HTTP Routing",
-      "Distributed Concepts",
-      "REST APIs",
+    slug: 'novexa',
+    name: 'Novexa',
+    kind: 'Multi-vendor e-commerce and delivery platform',
+    resumeTitle: 'Multi-Vendor E-Commerce & Delivery Platform',
+    summary:
+      'A marketplace with four kinds of users. Customers browse and order, sellers manage their products, drivers handle deliveries and admins look after the platform. Each role gets its own layout and its own protected routes.',
+    points: [
+      'Built a multi-role application with Customer, Seller, Driver and Admin workflows covering product discovery, cart, checkout and order management.',
+      'Developed a reusable React frontend with role-specific layouts and protected routing, connected through Axios to JWT-authenticated REST APIs on Express.js.',
+      'Integrated Node.js, Express.js and MongoDB services with Cloudinary-based media workflows.',
     ],
-    github: siteConfig.projects.edgeSync.repository,
-    demo: null,
-    hasCaseStudy: false,
-    caseStudyUrl: null,
-    featured: true,
-    highlights: [
-      {
-        title: "Multi-Node Routing",
-        detail:
-          "Simulates geographical server distribution to route client requests dynamically.",
-      },
-      {
-        title: "Automated Failover",
-        detail:
-          "Health checking and defensive retry/fallback handling when upstream nodes experience downtime.",
-      },
-      {
-        title: "Inter-Node Security",
-        detail:
-          "Internal server authorization tokens validating requests between edge components.",
-      },
-    ],
-    architectureNodes: [
-      { name: "Client Gateway", type: "Proxy Router", status: "Active" },
-      { name: "Edge Node A", type: "Simulated EU", status: "Healthy" },
-      { name: "Edge Node B", type: "Simulated US", status: "Fallback" },
-      { name: "Health Checker", type: "Heartbeat", status: "Polling" },
-    ],
+    stack: ['React', 'Axios', 'Node.js', 'Express.js', 'MongoDB', 'Mongoose', 'JWT', 'Cloudinary'],
+    links: {
+      live: siteConfig.projects.novexa.live,
+      code: siteConfig.projects.novexa.repository,
+    },
   },
   {
-    id: "03",
-    slug: "novexa",
-    name: "Novexa",
-    subtitle: "Multi-Vendor Commerce Engine",
-    tagline:
-      "Multi-Role E-Commerce Platform for Customers, Sellers, and Drivers",
-    description:
-      "A comprehensive commerce platform handling multi-domain business workflows including vendor product management, cart calculations, order state transitions, and role-specific UI workflows.",
-    longDescription:
-      "Novexa was built to handle complex multi-actor commerce operations. It unifies distinct workflows for Customers (browsing, cart, orders), Sellers (inventory management, store metrics), Drivers (fulfillment tracking), and Admins (system moderation) backed by a relational MongoDB schema structure.",
-    stack: [
-      "React",
-      "Node.js",
-      "Express.js",
-      "MongoDB",
-      "Mongoose",
-      "Cloudinary",
-      "JWT",
+    slug: 'edgesync',
+    name: 'EdgeSync',
+    kind: 'Distributed content delivery and edge routing system',
+    resumeTitle: 'Distributed Content Delivery & Edge Routing System',
+    summary:
+      'A set of Node.js services that act as edge nodes in different regions. A request is routed to one of them, and if that node fails the router retries or falls back to another. I built it to understand how routing and failure handling work underneath a CDN.',
+    points: [
+      'Implemented Node.js and Express.js services that route requests across geographically separated edge nodes, with retry and fallback logic and server-to-server authorization.',
     ],
-    github: siteConfig.projects.novexa.repository,
-    demo: null,
-    hasCaseStudy: false,
-    caseStudyUrl: null,
-    featured: true,
-    highlights: [
-      {
-        title: "Quad-Role Workflows",
-        detail:
-          "Tailored APIs and user interfaces for Customers, Sellers, Drivers, and Administrators.",
-      },
-      {
-        title: "Order Lifecycle Engine",
-        detail:
-          "Stateful order processing from cart checkout through seller dispatch and driver delivery.",
-      },
-      {
-        title: "Relational Modeling in Document DB",
-        detail:
-          "Normalized Mongo schema relationships linking stores, products, carts, and user profiles.",
-      },
-    ],
-    architectureNodes: [
-      { name: "Customer Portal", type: "React App", status: "Active" },
-      { name: "Seller Hub", type: "React App", status: "Active" },
-      { name: "Order Pipeline", type: "State Machine", status: "Transaction" },
-      { name: "Driver Dispatch", type: "REST API", status: "Active" },
-    ],
+    stack: ['Node.js', 'Express.js', 'JavaScript', 'REST APIs'],
+    links: {
+      code: siteConfig.projects.edgeSync.repository,
+    },
   },
 ];

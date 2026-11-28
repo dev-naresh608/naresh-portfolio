@@ -1,57 +1,34 @@
-export const skillCategories = [
+export const skillGroups = [
   {
-    category: "LANGUAGES",
-    skills: [
-      { name: "JavaScript (ES6+)", level: "Core" },
-      { name: "HTML5 & CSS3", level: "Core" }
-    ]
+    label: 'Languages',
+    items: ['JavaScript (ES6+)', 'TypeScript', 'HTML5', 'CSS3'],
   },
   {
-    category: "FRONTEND",
-    skills: [
-      { name: "React 19", level: "Primary" },
-      { name: "Vite", level: "Tooling" },
-      { name: "Tailwind CSS", level: "Styling" },
-      { name: "React Router", level: "Routing" },
-      { name: "Framer Motion", level: "Animation" }
-    ]
+    label: 'Frontend',
+    items: ['React.js', 'Redux Toolkit', 'TanStack Query', 'Vite', 'React Router', 'Framer Motion'],
   },
   {
-    category: "BACKEND & APIS",
-    skills: [
-      { name: "Node.js", level: "Runtime" },
-      { name: "Express.js", level: "Framework" },
-      { name: "RESTful API Architecture", level: "Design" },
-      { name: "JWT Authentication", level: "Security" },
-      { name: "Zod Schema Validation", level: "Reliability" },
-      { name: "Winston Logging", level: "Observability" }
-    ]
+    label: 'Backend and APIs',
+    items: ['Node.js', 'Express.js', 'REST APIs', 'API Design', 'Zod Validation', 'Idempotency', 'WebSockets'],
   },
   {
-    category: "DATABASE",
-    skills: [
-      { name: "MongoDB", level: "NoSQL DB" },
-      { name: "Mongoose ODM", level: "Modeling" }
-    ]
+    label: 'Databases',
+    items: ['MongoDB', 'PostgreSQL', 'MySQL', 'Database Indexing', 'Transactions', 'Database Sharding'],
   },
   {
-    category: "ENGINEERING & TOOLING",
-    skills: [
-      { name: "Git & GitHub", level: "Version Control" },
-      { name: "Postman", level: "API Testing" },
-      { name: "Cloudinary", level: "Media Pipeline" },
-      { name: "Helmet & Security Headers", level: "Hardening" }
-    ]
-  }
-];
-
-export const engineeringInterests = [
-  "Backend Architecture",
-  "API Design & Documentation",
-  "Authentication & RBAC Authorization",
-  "Database Modeling & Querying",
-  "Distributed Systems Concepts",
-  "Failure Handling & Failover",
-  "Application Observability & Logging",
-  "Software Security Best Practices"
+    label: 'Security',
+    items: ['Authentication & Authorization', 'JWT Authentication', 'Rate Limiting'],
+  },
+  {
+    label: 'Architecture',
+    items: ['Backend Architecture', 'System Design', 'Distributed Systems', 'Concurrency & Race Conditions'],
+  },
+  {
+    label: 'Performance and reliability',
+    items: ['Performance', 'Web App Optimization', 'Caching', 'Reliability'],
+  },
+  {
+    label: 'Tools',
+    items: ['Git', 'GitHub', 'Postman', 'Cloudinary'],
+  },
 ];

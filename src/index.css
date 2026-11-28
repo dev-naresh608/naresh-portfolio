@@ -1,50 +1,97 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap');
-
 @import "tailwindcss";
 
 @theme {
+  --color-paper: #F6F4EF;
+  --color-paper-deep: #EDE9E0;
+  --color-line: #DCD6CA;
+  --color-line-strong: #B9B1A3;
 
-  --color-paper: #FAF7F0;
-  --color-paper-dim: #F1EBDD;
-  --color-paper-line: #DCD3BE;
+  --color-ink: #1B1A17;
+  --color-ink-soft: #45423C;
+  --color-ink-muted: #6B665E;
 
-  --color-ink: #14212B;
-  --color-ink-soft: #4C5C66;
-  --color-ink-faint: #8A9399;
+  --color-accent: #A0401F;
+  --color-accent-deep: #7E3016;
 
-  --color-brass: #B8863E;
-  --color-brass-dark: #96692B;
-  --color-brass-light: #E4C892;
+  /* Dark band (Projects) */
+  --color-night-soft: #D3CEC4;
+  --color-night-muted: #A39E94;
+  --color-night-line: #36342F;
+  --color-accent-bright: #E2875F;
 
-  --color-slate: #33546C;
-  --color-slate-light: #6C8CA3;
-
-  --color-success: #4C7A5B;
-
-  --font-display: "Fraunces", ui-serif, Georgia, serif;
-  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-
-  --breakpoint-xs: 420px;
 }
 
 html {
-  scroll-behavior: smooth;
   background-color: var(--color-paper);
-}
-
-section[id],
-article[id] {
-  scroll-margin-top: 90px;
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-body);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern", "liga";
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Custom cursor only exists for mouse users */
+@media (hover: none), (pointer: coarse) {
+  .cursor-ring {
+    display: none;
+  }
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background-color: #EBCDBF;
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -55,83 +102,220 @@ body {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-brass-dark);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
 
-::selection {
-  background-color: var(--color-brass-light);
-  color: var(--color-ink);
-}
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
 
-/* Blueprint aesthetics & Utilities */
-.bg-blueprint-grid {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-ink) 5%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-ink) 5%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 32px 32px;
-}
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2.5rem;
+    }
+  }
 
-.bg-blueprint-grid-dense {
-  background-image:
-    linear-gradient(
-      to right,
-      color-mix(in srgb, var(--color-slate) 7%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--color-slate) 7%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 16px 16px;
-}
+  /* Text link: faint resting underline, a solid one draws in from the left on hover. */
+  .link {
+    --link-rest: var(--color-line-strong);
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--link-rest), var(--link-rest));
+    background-size: 0% 1px, 100% 1px;
+    background-position: 0 100%, 0 100%;
+    background-repeat: no-repeat;
+    padding-bottom: 1px;
+    transition: background-size 450ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms;
+  }
 
-.text-balance {
-  text-wrap: balance;
-}
+  .link:hover {
+    color: var(--color-accent);
+    background-size: 100% 1px, 100% 1px;
+  }
 
-/* Technical Blueprint border details */
-.border-paper-line {
-  border-color: var(--color-paper-line);
-}
+  .tone-dark .link {
+    --link-rest: rgba(246, 244, 239, 0.25);
+  }
 
-.border-paper-dim {
-  border-color: var(--color-paper-dim);
-}
+  .tone-dark .link:hover {
+    color: var(--color-accent-bright);
+  }
 
-/* Custom Scrollbar for drafting aesthetic */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    padding: 0.625rem 1.125rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition: background-color 200ms, border-color 200ms, color 300ms, scale 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-::-webkit-scrollbar-track {
-  background: var(--color-paper-dim);
-}
+  .btn:active {
+    scale: 0.97;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: var(--color-paper-line);
-  border-radius: 2px;
-}
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--sweep, var(--color-accent));
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--color-brass-dark);
+  .btn:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .btn-primary {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    --sweep: var(--color-accent);
+  }
+
+  .btn-secondary {
+    border-color: var(--color-line-strong);
+    color: var(--color-ink);
+    --sweep: var(--color-ink);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* Buttons on the dark Projects panel */
+  .btn-light {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    --sweep: var(--color-accent-bright);
+  }
+
+  .btn-ghost {
+    border-color: var(--color-night-line);
+    color: var(--color-paper);
+    --sweep: var(--color-paper);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    height: 42px;
+    width: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid var(--color-line-strong);
+    color: var(--color-ink);
+    transition: border-color 200ms, color 200ms, background-color 200ms, scale 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .icon-btn:hover {
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+    background-color: var(--color-ink);
+  }
+
+  .icon-btn:active {
+    scale: 0.94;
+  }
+
+  .chip {
+    border-radius: 9999px;
+    border: 1px solid var(--color-line);
+    background-color: rgba(255, 255, 255, 0.55);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-ink-soft);
+    transition: border-color 200ms, color 200ms, translate 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms;
+  }
+
+  .chip:hover {
+    border-color: var(--color-ink);
+    color: var(--color-ink);
+    background-color: #fff;
+    translate: 0 -2px;
+  }
+
+  /* Cards that lift a little under the mouse */
+  .lift {
+    transition: translate 450ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 300ms;
+  }
+
+  .lift:hover {
+    translate: 0 -4px;
+    box-shadow: 0 22px 44px -28px rgba(27, 26, 23, 0.4);
+  }
+
+  /* Rolling letters on hover (see components/common/Roll.jsx) */
+  .roll-track {
+    display: inline-flex;
+  }
+
+  .roll-char {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+  }
+
+  .roll-a,
+  .roll-b {
+    display: block;
+    transition: translate 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i) * 16ms);
+  }
+
+  .roll-b {
+    position: absolute;
+    left: 0;
+    top: 100%;
+  }
+
+  :is(a, button):hover .roll-a,
+  :is(a, button):hover .roll-b,
+  :is(a, button):focus-visible .roll-a,
+  :is(a, button):focus-visible .roll-b {
+    translate: 0 -100%;
+  }
+
+  .bullets {
+    list-style: disc;
+    padding-left: 1.15rem;
+  }
+
+  .bullets > li + li {
+    margin-top: 0.5rem;
+  }
+
+  .bullets > li::marker {
+    color: var(--color-line-strong);
+  }
 }
