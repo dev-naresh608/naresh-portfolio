@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { m, useScroll, useSpring, useTransform } from 'motion/react';
+import { useLiteMotion } from '../lib/useLiteMotion';
+import { useScrollSpy } from '../lib/useScrollSpy';
 import { EASE, enterWhen, revealFrom } from '../lib/motion';
 import { useDocumentTitle } from '../lib/useDocumentTitle';
 import { useIntroDone } from '../lib/intro';
@@ -24,6 +26,8 @@ const INDEX = [
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
 ];
+
+const INDEX_IDS = INDEX.map((item) => item.id);
 
 const num = (i) => String(i + 1).padStart(2, '0');
 
@@ -97,7 +101,7 @@ const ProjectCard = ({ project, index }) => {
     <m.article
       ref={ref}
       {...revealFrom(index % 2 === 0 ? 'left' : 'right', 0, 80)}
-      className="lift relative space-y-4 overflow-hidden border border-ink bg-white/60 p-6 sm:p-8"
+      className="lift relative space-y-4 overflow-hidden border border-ink bg-card p-6 sm:p-8"
     >
       <m.span
         aria-hidden="true"
@@ -148,17 +152,19 @@ const ProjectCard = ({ project, index }) => {
 export const Resume = () => {
   useDocumentTitle('Resume | Naresh Chaudhary');
   const play = useIntroDone();
-  const reduce = useReducedMotion();
-  const [active, setActive] = useState('profile');
+  const lite = useLiteMotion();
+  const spied = useScrollSpy(INDEX_IDS, { fallback: 'profile', rootMargin: '-120px 0px -55% 0px' });
+  const [clicked, setClicked] = useState(null);
+  const active = clicked ?? spied;
   const roles = resume.experience.flatMap((job) => job.roles.map((role) => ({ ...role, job })));
 
   // Header parallax: the name drifts up and fades, the big "Resume" behind it sinks slower.
   const headerRef = useRef(null);
   const { scrollYProgress: headerProgress } = useScroll({ target: headerRef, offset: ['start start', 'end start'] });
-  const nameY = useTransform(headerProgress, [0, 1], reduce ? [0, 0] : [0, -90]);
-  const nameOpacity = useTransform(headerProgress, [0, 0.9], reduce ? [1, 1] : [1, 0.25]);
-  const ghostY = useTransform(headerProgress, [0, 1], reduce ? [0, 0] : [0, 140]);
-  const boxY = useTransform(headerProgress, [0, 1], reduce ? [0, 0] : [0, -40]);
+  const nameY = useTransform(headerProgress, [0, 1], lite ? [0, 0] : [0, -90]);
+  const nameOpacity = useTransform(headerProgress, [0, 0.9], lite ? [1, 1] : [1, 0.25]);
+  const ghostY = useTransform(headerProgress, [0, 1], lite ? [0, 0] : [0, 140]);
+  const boxY = useTransform(headerProgress, [0, 1], lite ? [0, 0] : [0, -40]);
 
   // Reading progress for the sidebar.
   const bodyRef = useRef(null);
@@ -166,24 +172,14 @@ export const Resume = () => {
   const progress = useSpring(bodyProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
   const percent = useTransform(bodyProgress, (v) => `${Math.round(v * 100)}%`);
 
-  // Highlight the last section whose top has scrolled past the navbar.
-  useEffect(() => {
-    const onScroll = () => {
-      let current = INDEX[0].id;
-      INDEX.forEach(({ id }) => {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= 140) current = id;
-      });
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      setActive(atBottom ? INDEX[INDEX.length - 1].id : current);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  // A clicked item stays highlighted while the page glides there, then the spy takes over.
+  const clickTimer = useRef(null);
+  useEffect(() => () => clearTimeout(clickTimer.current), []);
 
   const jumpTo = (id) => {
-    setActive(id);
+    setClicked(id);
+    clearTimeout(clickTimer.current);
+    clickTimer.current = setTimeout(() => setClicked(null), 1400);
     scrollToTarget(document.getElementById(id));
   };
 
@@ -354,7 +350,7 @@ export const Resume = () => {
               <m.article
                 {...revealFrom('right', 0, 80)}
                 key={role.title}
-                className={`lift border p-6 ${i === 0 ? 'border-ink bg-white/60' : 'border-line bg-paper-deep/40'}`}
+                className={`lift border p-6 ${i === 0 ? 'border-ink bg-card' : 'border-line bg-paper-deep/40'}`}
               >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
                   <span className="font-mono text-xs font-bold text-ink-soft">{role.period}</span>
@@ -418,7 +414,7 @@ export const Resume = () => {
           <section id="education" className="grid gap-8 md:grid-cols-2">
             <div className="space-y-4">
               <SectionLabel index={4}>Education</SectionLabel>
-              <m.div {...revealFrom('left', 0.05, 70)} className="lift space-y-2 border border-ink bg-white/60 p-5">
+              <m.div {...revealFrom('left', 0.05, 70)} className="lift space-y-2 border border-ink bg-card p-5">
                 <div className="flex justify-between border-b border-line pb-2 font-mono text-[11px] text-ink-muted">
                   <span>B.E. IT</span>
                   <span>{resume.education.period}</span>

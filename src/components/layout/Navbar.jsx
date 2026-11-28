@@ -1,21 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, m, useScroll, useSpring } from 'motion/react';
 import { navLinks, profile } from '../../data/profile';
 import { EASE } from '../../lib/motion';
 import { scrollToTarget } from '../../lib/smoothScroll';
 import { Roll } from '../common/Roll';
+import { useScrollSpy } from '../../lib/useScrollSpy';
 
 const sectionIds = navLinks.map((link) => link.href.slice(1));
 
 // On the home page a section link glides there in place.
 // Anywhere else it routes back to "/" first and ScrollToTop takes over.
-const SectionLink = ({ href, onHome, onClick, ...props }) => {
+// `instant` jumps instead of gliding (used by the mobile menu, whose sheet hides the jump).
+const SectionLink = ({ href, onHome, onClick, instant = false, ...props }) => {
   if (!onHome) return <Link to={`/${href}`} onClick={onClick} {...props} />;
 
   const glide = (e) => {
     e.preventDefault();
-    scrollToTarget(document.querySelector(href));
+    scrollToTarget(document.querySelector(href), { immediate: instant });
     onClick?.(e);
   };
   return <a href={href} onClick={glide} {...props} />;
@@ -38,31 +40,21 @@ const MenuIcon = ({ open }) => (
 
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [current, setCurrent] = useState(null);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const onHome = pathname === '/';
-  const active = onHome ? current : null;
+  const active = useScrollSpy(sectionIds, { enabled: onHome, scope: '[data-page="/"]' });
 
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 160, damping: 30, restDelta: 0.001 });
 
+  // Reading scrollY is cheap (no layout), so this stays a plain listener.
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 8);
-
-      let id = null;
-      sectionIds.forEach((sectionId) => {
-        const el = document.getElementById(sectionId);
-        if (el && el.getBoundingClientRect().top <= 120) id = sectionId;
-      });
-      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-      setCurrent(atBottom && id ? sectionIds[sectionIds.length - 1] : id);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, [pathname]);
+  }, []);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -74,17 +66,28 @@ export const Navbar = () => {
   }, [open]);
 
   const close = () => setOpen(false);
+  const navigate = useNavigate();
+
+  // Already on the home page: glide back to the top (and drop any #section from the URL).
+  // On other pages the link routes home and the page transition starts it at the top.
+  const goHome = (e) => {
+    close();
+    if (!onHome) return;
+    e.preventDefault();
+    if (window.location.hash) navigate('/', { replace: true });
+    scrollToTarget(0);
+  };
 
   return (
     <header
       className={`sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300 ${
-        scrolled || open ? 'border-line bg-paper/85 backdrop-blur-md' : 'border-transparent bg-paper'
+        scrolled || open ? 'border-line bg-paper/95 lg:bg-paper/85 lg:backdrop-blur-md' : 'border-transparent bg-paper'
       }`}
     >
       <div className="container-page flex h-16 items-center justify-between">
         <Link
           to="/"
-          onClick={close}
+          onClick={goHome}
           className="font-serif text-lg font-semibold tracking-tight text-ink transition-colors duration-200 hover:text-accent"
         >
           Naresh Chaudhary
@@ -144,48 +147,61 @@ export const Navbar = () => {
         className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-accent"
       />
 
-      <AnimatePresence initial={false}>
+      {/* Mobile menu: a full-screen sheet that wipes down from under the header.
+          No height: 'auto' animation, so the page behind never jumps or re-measures. */}
+      <AnimatePresence>
         {open && (
           <m.nav
             key="mobile-nav"
             id="mobile-nav"
             aria-label="Main"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.4, ease: EASE }}
-            className="overflow-hidden border-t border-line lg:hidden"
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
+            className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto overscroll-contain border-t border-line bg-paper lg:hidden"
           >
             <m.ul
-              className="container-page py-4"
+              className="container-page flex min-h-full flex-col py-6"
               initial="hidden"
               animate="show"
-              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.04, delayChildren: 0.05 } } }}
+              variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: 0.15 } } }}
             >
-              {navLinks.map((link) => (
+              {navLinks.map((link, i) => (
                 <m.li
                   key={link.href}
-                  variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } } }}
+                  className="overflow-hidden border-b border-line"
+                  variants={{ hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
                 >
                   <SectionLink
                     href={link.href}
                     onHome={onHome}
                     onClick={close}
-                    className="block py-2.5 font-serif text-2xl text-ink transition-colors hover:text-accent"
+                    instant
+                    className="flex items-baseline justify-between py-4 font-serif text-3xl text-ink transition-colors active:text-accent"
                   >
                     {link.name}
+                    <span className="font-mono text-xs text-ink-muted">{String(i + 1).padStart(2, '0')}</span>
                   </SectionLink>
                 </m.li>
               ))}
               <m.li
-                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.4 } } }}
-                className="mt-3 flex flex-wrap gap-3 border-t border-line pb-2 pt-5"
+                variants={{ hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } } }}
+                className="mt-auto flex flex-wrap gap-3 pt-10"
               >
-                <Link to="/resume" onClick={close} className="btn btn-secondary text-sm">
+                <Link to="/resume" onClick={close} className="btn btn-secondary flex-1">
                   View resume
                 </Link>
-                <a href={profile.resumeUrl} download={profile.resumeFileName} className="btn btn-primary text-sm">
+                <a href={profile.resumeUrl} download={profile.resumeFileName} className="btn btn-primary flex-1">
                   Download PDF
+                </a>
+              </m.li>
+              <m.li
+                variants={{ hidden: { opacity: 0 }, show: { opacity: 1, transition: { duration: 0.6 } } }}
+                className="pt-5 text-sm text-ink-muted"
+              >
+                <a className="link" href={`mailto:${profile.email}`}>
+                  {profile.email}
                 </a>
               </m.li>
             </m.ul>

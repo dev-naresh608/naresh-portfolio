@@ -10,7 +10,6 @@ export const profile = {
   linkedin: siteConfig.social.linkedin,
   resumeUrl: siteConfig.resume.path,
   resumeFileName: siteConfig.resume.fileName,
-  photo: '/naresh-chaudhary.jpg',
 };
 
 export const navLinks = [

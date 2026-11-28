@@ -1,5 +1,6 @@
 import { Fragment, useRef } from 'react';
-import { m, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
+import { useLiteMotion } from '../../lib/useLiteMotion';
 
 const Word = ({ progress, range, children }) => {
   const opacity = useTransform(progress, range, [0.16, 1]);
@@ -9,11 +10,11 @@ const Word = ({ progress, range, children }) => {
 // Words light up one by one as the paragraph scrolls through the screen.
 export const ScrubText = ({ text, className = '' }) => {
   const ref = useRef(null);
-  const reduce = useReducedMotion();
+  const lite = useLiteMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] });
   const words = text.split(' ');
 
-  if (reduce) {
+  if (lite) {
     return (
       <p ref={ref} className={className}>
         {text}

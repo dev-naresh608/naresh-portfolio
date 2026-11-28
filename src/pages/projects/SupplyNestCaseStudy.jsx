@@ -140,7 +140,7 @@ export const SupplyNestCaseStudy = () => {
               Each domain lives in its own folder with its routes, controller, service and validation schemas. Adding a
               permission check or a new rule to one module doesn&apos;t mean touching the others.
             </p>
-            <pre className="mt-5 overflow-x-auto rounded-lg border border-line bg-white px-5 py-4 font-mono text-[13px] leading-relaxed text-ink">
+            <pre className="mt-5 overflow-x-auto rounded-lg border border-line bg-card px-5 py-4 font-mono text-[13px] leading-relaxed text-ink">
               {moduleTree}
             </pre>
           </Block>
@@ -154,7 +154,7 @@ export const SupplyNestCaseStudy = () => {
           </Block>
 
           <Block title="Roles and permissions">
-            <div className="overflow-x-auto rounded-lg border border-line bg-white">
+            <div className="overflow-x-auto rounded-lg border border-line bg-card">
               <table className="w-full min-w-[34rem] text-left text-[15px]">
                 <thead className="border-b border-line text-sm text-ink-muted">
                   <tr>

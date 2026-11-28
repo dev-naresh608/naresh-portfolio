@@ -19,13 +19,18 @@ export const setScrollLocked = (value) => {
 export const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Inertia-style smooth scrolling for wheel and trackpad. Touch keeps native scrolling.
+const isTouchDevice = () => window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+// Inertia-style smooth scrolling for mouse wheels and trackpads.
+// Phones and tablets keep the browser's own scrolling, which is already the
+// smoothest thing on a touch screen; Lenis there would only add work.
 export const startSmoothScroll = () => {
-  if (lenis || prefersReducedMotion()) return () => {};
+  if (lenis || prefersReducedMotion() || isTouchDevice()) return () => {};
 
   lenis = new Lenis({
-    duration: 1.15,
-    easing: (t) => Math.min(1, 1.001 - 2 ** (-10 * t)),
+    lerp: 0.1,
+    wheelMultiplier: 1,
+    smoothWheel: true,
     autoRaf: true,
   });
   if (locked) lenis.stop();
@@ -49,11 +54,22 @@ export const scrollToTarget = (target, { immediate = false, offset = SCROLL_OFFS
     return;
   }
 
-  const behavior = immediate || prefersReducedMotion() ? 'instant' : 'smooth';
-  if (isNumber) window.scrollTo({ top: target, behavior });
-  else {
+  let top = target;
+  if (!isNumber) {
     const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
-    const top = target.getBoundingClientRect().top + window.scrollY - (margin || -offset);
-    window.scrollTo({ top, behavior });
+    top = target.getBoundingClientRect().top + window.scrollY - (margin || -offset);
   }
+
+  if (immediate) {
+    // Some mobile browsers (older iOS Safari) reject behavior: 'instant', and the
+    // CSS scroll-behavior: smooth would otherwise animate it. Switch it off for one call.
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = previous;
+    return;
+  }
+
+  window.scrollTo({ top, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 };

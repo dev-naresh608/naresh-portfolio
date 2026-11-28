@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { m, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { m, useScroll, useTransform } from 'motion/react';
+import { useLiteMotion } from '../../lib/useLiteMotion';
 import { projects } from '../../data/projects';
 import { revealFrom } from '../../lib/motion';
 import { useMediaQuery } from '../../lib/useMediaQuery';
@@ -9,6 +10,8 @@ import { GithubIcon, GlobeIcon } from '../common/Icons';
 import { Magnetic } from '../common/Magnetic';
 import { SplitText } from '../common/SplitText';
 import { Roll } from '../common/Roll';
+import { SpotlightGlow } from '../common/SpotlightGlow';
+import { trackSpotlight } from '../../lib/spotlight';
 
 const ProjectLinks = ({ name, links }) => (
   <div className="flex flex-wrap gap-2.5">
@@ -70,17 +73,10 @@ const ProjectCard = ({ project, index, total, listProgress, stack }) => {
     else window.open(primary.href, '_blank', 'noopener,noreferrer');
   };
   const numberY = useParallax(ref, 90, -90);
-  const reduce = useReducedMotion();
+  const lite = useLiteMotion();
   const shrinkTo = 1 - (total - 1 - index) * 0.045;
-  const scale = useTransform(listProgress, [index / total, 1], stack && !reduce ? [1, shrinkTo] : [1, 1]);
+  const scale = useTransform(listProgress, [index / total, 1], stack && !lite ? [1, shrinkTo] : [1, 1]);
   const number = String(index + 1).padStart(2, '0');
-
-  // Spotlight position, written straight to CSS variables (no re-render).
-  const onPointerMove = (e) => {
-    const box = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${e.clientX - box.left}px`);
-    e.currentTarget.style.setProperty('--my', `${e.clientY - box.top}px`);
-  };
 
   return (
     <div
@@ -91,19 +87,12 @@ const ProjectCard = ({ project, index, total, listProgress, stack }) => {
       <m.article
         {...revealFrom('up', 0, 90)}
         style={{ scale }}
-        onPointerMove={onPointerMove}
+        onPointerMove={trackSpotlight}
         onClick={onCardClick}
         data-cursor-label={primary.label}
         className="group relative origin-top cursor-pointer overflow-hidden rounded-2xl border border-night-line bg-[#22211D] p-7 shadow-[0_-24px_60px_-30px_rgba(0,0,0,0.6)] sm:p-10 lg:p-12"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-          style={{
-            background:
-              'radial-gradient(560px circle at var(--mx, 50%) var(--my, 50%), rgba(226,135,95,0.14), transparent 45%)',
-          }}
-        />
+        <SpotlightGlow tone="dark" />
         <m.span
           aria-hidden="true"
           style={{ y: numberY }}
@@ -156,13 +145,13 @@ const ProjectCard = ({ project, index, total, listProgress, stack }) => {
 export const Projects = () => {
   const sectionRef = useRef(null);
   const listRef = useRef(null);
-  const reduce = useReducedMotion();
+  const lite = useLiteMotion();
   const stack = useMediaQuery('(min-width: 1024px)');
 
   // The dark panel starts as an inset rounded card and grows to full width.
   const { scrollYProgress: enterProgress } = useScroll({ target: sectionRef, offset: ['start end', 'start 20%'] });
-  const panelScale = useTransform(enterProgress, [0, 1], reduce ? [1, 1] : [0.9, 1]);
-  const panelRadius = useTransform(enterProgress, [0, 1], reduce ? [0, 0] : [56, 0]);
+  const panelScale = useTransform(enterProgress, [0, 1], lite ? [1, 1] : [0.9, 1]);
+  const panelRadius = useTransform(enterProgress, [0, 1], lite ? [0, 0] : [56, 0]);
 
   const { scrollYProgress: listProgress } = useScroll({ target: listRef, offset: ['start start', 'end end'] });
 

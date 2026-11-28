@@ -3,6 +3,8 @@
 @theme {
   --color-paper: #F6F4EF;
   --color-paper-deep: #EDE9E0;
+  /* Raised surfaces (cards, form). A warm tone from the palette instead of white. */
+  --color-card: #EFEBE3;
   --color-line: #DCD6CA;
   --color-line-strong: #B9B1A3;
 
@@ -39,7 +41,13 @@ body {
   font-feature-settings: "kern", "liga";
 }
 
-html,
+/* No sideways scrolling from elements that slide in. `hidden` is the fallback
+   for older mobile browsers that don't know `clip`. */
+html {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
 body {
   overflow-x: clip;
 }
@@ -73,14 +81,66 @@ html.lenis body {
   }
 }
 
-body::after {
-  content: "";
+@media (hover: hover) and (pointer: fine) {
+  body::after {
+    content: "";
   position: fixed;
   inset: 0;
   z-index: 65;
   pointer-events: none;
   opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Typing caret (components/common/Typewriter.jsx) */
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-caret {
+  animation: caret-blink 0.9s steps(1) infinite;
+}
+
+/* Endless text strips for touch devices: pure CSS transforms, run by the GPU. */
+@keyframes marquee-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  from {
+    transform: translate3d(-33.3333%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.marquee-left {
+  animation: marquee-left 60s linear infinite;
+}
+
+.marquee-right {
+  animation: marquee-right 48s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-left,
+  .marquee-right {
+    animation: none;
+  }
 }
 
 ::selection {
@@ -88,10 +148,13 @@ body::after {
   color: var(--color-ink);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: 2px;
+/* In the base layer so components (like the contact fields) can restyle focus. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -250,7 +313,7 @@ body::after {
   .chip {
     border-radius: 9999px;
     border: 1px solid var(--color-line);
-    background-color: rgba(255, 255, 255, 0.55);
+    background-color: var(--color-paper);
     padding: 0.25rem 0.75rem;
     font-size: 0.875rem;
     color: var(--color-ink-soft);
@@ -260,8 +323,116 @@ body::after {
   .chip:hover {
     border-color: var(--color-ink);
     color: var(--color-ink);
-    background-color: #fff;
+    background-color: var(--color-paper);
     translate: 0 -2px;
+  }
+
+  /* Contact form fields: underline style with a floating label and a focus line
+     that draws in from the left. Only transforms and colours animate. */
+  .field-input {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--color-line-strong);
+    border-radius: 0;
+    background: transparent;
+    padding: 1.65rem 0 0.65rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--color-ink);
+    caret-color: var(--color-accent);
+    resize: none;
+    transition: border-color 250ms;
+  }
+
+  .field-input:hover {
+    border-bottom-color: var(--color-ink-muted);
+  }
+
+  .field-input:focus,
+  .field-input:focus-visible {
+    outline: none;
+  }
+
+  textarea.field-input {
+    min-height: 8.5rem;
+    max-height: 22rem;
+    field-sizing: content;
+  }
+
+  .field-label {
+    position: absolute;
+    left: 0;
+    top: 1.65rem;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+    pointer-events: none;
+    transform-origin: left top;
+    transition: translate 450ms cubic-bezier(0.22, 1, 0.36, 1), scale 450ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 250ms;
+  }
+
+  .field-input:focus + .field-label,
+  .field-input:not(:placeholder-shown) + .field-label {
+    translate: 0 -1.4rem;
+    scale: 0.78;
+  }
+
+  .field-input:focus + .field-label {
+    color: var(--color-accent);
+  }
+
+  .field-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--color-accent);
+    scale: 0 1;
+    transform-origin: left center;
+    transition: scale 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .field-input:focus ~ .field-line {
+    scale: 1 1;
+  }
+
+  .field-input[aria-invalid="true"] {
+    border-bottom-color: var(--color-accent);
+  }
+
+  .field-input[aria-invalid="true"] + .field-label {
+    color: var(--color-accent);
+  }
+
+  /* Keep browser autofill from painting the fields blue or yellow. */
+  .field-input:-webkit-autofill,
+  .field-input:-webkit-autofill:hover,
+  .field-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--color-ink);
+    box-shadow: 0 0 0 1000px var(--color-card) inset;
+    transition: background-color 9999s ease-out;
+  }
+
+  /* Smooth open/close for messages without measuring heights in JS. */
+  .reveal-rows {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms;
+  }
+
+  .reveal-rows.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  .reveal-rows > * {
+    min-height: 0;
+    overflow: hidden;
   }
 
   /* Cards that lift a little under the mouse */

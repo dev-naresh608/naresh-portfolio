@@ -3,24 +3,21 @@ import { AnimatePresence, m } from 'motion/react';
 import { Section } from '../common/Section';
 import { LocalTime } from '../common/LocalTime';
 import { SocialIcons } from '../common/SocialIcons';
-import { profile } from '../../data/profile';
-import { sendContactEmail } from '../../services/email.service';
-import { EASE, revealFrom } from '../../lib/motion';
 import { Magnetic } from '../common/Magnetic';
 import { Roll } from '../common/Roll';
+import { ScrollSlide } from '../common/ScrollSlide';
+import { profile } from '../../data/profile';
+import { sendContactEmail } from '../../services/email.service';
+import { EASE } from '../../lib/motion';
 
 const EMPTY_FORM = { name: '', email: '', message: '', company_website: '' };
-
-const fieldClass = (hasError) =>
-  `mt-1.5 block w-full rounded-md border bg-white/70 px-3.5 py-2.5 text-[15px] text-ink transition-[border-color,background-color,box-shadow] duration-200 focus:bg-white focus:shadow-[0_0_0_4px_rgba(160,64,31,0.08)] focus-visible:outline-offset-1 ${
-    hasError ? 'border-accent' : 'border-line-strong hover:border-ink-muted'
-  }`;
+const MESSAGE_LIMIT = 2000;
 
 const swap = {
-  initial: { opacity: 0, y: 6 },
+  initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -6 },
-  transition: { duration: 0.25, ease: EASE },
+  exit: { opacity: 0, y: -10 },
+  transition: { duration: 0.35, ease: EASE },
 };
 
 const CopyEmail = () => {
@@ -44,11 +41,11 @@ const CopyEmail = () => {
     <>
       <Magnetic>
         <button type="button" onClick={copy} className="btn btn-secondary min-w-[8.75rem]">
-        <AnimatePresence mode="wait" initial={false}>
-          <m.span key={copied ? 'copied' : 'idle'} {...swap} transition={{ duration: 0.18, ease: EASE }}>
-            {copied ? 'Copied' : 'Copy email'}
-          </m.span>
-        </AnimatePresence>
+          <AnimatePresence mode="wait" initial={false}>
+            <m.span key={copied ? 'copied' : 'idle'} {...swap} transition={{ duration: 0.18, ease: EASE }}>
+              {copied ? 'Copied' : 'Copy email'}
+            </m.span>
+          </AnimatePresence>
         </button>
       </Magnetic>
       <span aria-live="polite" className="sr-only">
@@ -57,6 +54,45 @@ const CopyEmail = () => {
     </>
   );
 };
+
+// Underline field with a floating label (styles in index.css: .field-*).
+const Field = ({ id, label, as = 'input', error, inputRef, footer, ...props }) => {
+  const Tag = as;
+  return (
+    <div>
+      <div className="relative">
+        <Tag
+          ref={inputRef}
+          id={id}
+          placeholder=" "
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="field-input"
+          {...props}
+        />
+        <label htmlFor={id} className="field-label">
+          {label}
+        </label>
+        <span aria-hidden="true" className="field-line" />
+      </div>
+      <div className="flex items-start justify-between gap-4">
+        <div className={`reveal-rows flex-1 ${error ? 'is-open' : ''}`}>
+          <p id={`${id}-error`} className="pt-2 text-sm text-accent">
+            {error}
+          </p>
+        </div>
+        {footer}
+      </div>
+    </div>
+  );
+};
+
+const Spinner = () => (
+  <span
+    aria-hidden="true"
+    className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-paper/30 border-t-paper"
+  />
+);
 
 export const Contact = () => {
   // company_website is a honeypot: real visitors never see or fill it.
@@ -92,7 +128,7 @@ export const Contact = () => {
 
     if (!message) errors.message = 'Please enter a message.';
     else if (message.length < 10) errors.message = 'Your message is a bit short. Please write at least 10 characters.';
-    else if (message.length > 2000) errors.message = 'Message must be under 2000 characters.';
+    else if (message.length > MESSAGE_LIMIT) errors.message = `Message must be under ${MESSAGE_LIMIT} characters.`;
 
     setFieldErrors(errors);
 
@@ -135,35 +171,18 @@ export const Contact = () => {
     }
   };
 
-  const buttonLabel =
-    status === 'submitting' ? 'Sending...' : cooldown ? 'Sent, wait a few seconds' : 'Send message';
-
-  const fieldError = (id, message) => (
-    <AnimatePresence initial={false}>
-      {message && (
-        <m.p
-          id={id}
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.25, ease: EASE }}
-          className="overflow-hidden pt-1.5 text-sm text-accent"
-        >
-          {message}
-        </m.p>
-      )}
-    </AnimatePresence>
-  );
+  const submitting = status === 'submitting';
+  const nearLimit = formData.message.length > MESSAGE_LIMIT * 0.9;
 
   return (
     <Section id="contact" title="Contact">
-      <div className="grid gap-14 lg:grid-cols-2 lg:gap-12">
-        <m.div {...revealFrom('left', 0, 80)}>
+      <div className="grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+        <ScrollSlide from={{ x: -220, y: 40, rotate: -4 }}>
           <p className="text-[17px] leading-relaxed text-ink-soft">
             The quickest way to reach me is email. The form goes to the same inbox.
           </p>
           <a
-            className="link mt-6 inline-block font-serif text-[clamp(1.6rem,2.7vw,2.3rem)] leading-tight text-ink"
+            className="link mt-6 inline-block font-serif text-[clamp(1.35rem,1.9vw,1.75rem)] leading-tight text-ink [overflow-wrap:anywhere]"
             href={`mailto:${profile.email}`}
           >
             {profile.email}
@@ -175,9 +194,12 @@ export const Contact = () => {
           <p className="mt-8 text-[15px] text-ink-muted">
             Based in Ahmedabad, India. It&apos;s <LocalTime className="text-ink" /> here right now.
           </p>
-        </m.div>
+        </ScrollSlide>
 
-        <m.div {...revealFrom('right', 0.1, 80)}>
+        <ScrollSlide
+          from={{ x: 240, y: 90, rotate: 5 }}
+          className="rounded-2xl border border-line bg-card p-6 shadow-[0_30px_60px_-42px_rgba(27,26,23,0.35)] sm:p-9"
+        >
           <div aria-live="polite" className="sr-only">
             {status === 'submitting' && 'Sending message.'}
             {status === 'success' && 'Message sent.'}
@@ -186,43 +208,57 @@ export const Contact = () => {
 
           <AnimatePresence mode="wait" initial={false}>
             {status === 'success' ? (
-              <m.div key="success" {...swap} className="rounded-md border border-line bg-white/60 p-6">
-                <p className="font-medium text-ink">Thanks, your message is on its way.</p>
-                <p className="mt-1 text-ink-soft">I&apos;ll reply to the email address you gave.</p>
-                <button type="button" onClick={() => setStatus('idle')} className="btn btn-secondary mt-5">
-                  Send another message
+              <m.div key="success" {...swap} className="py-6 text-center sm:py-10">
+                <m.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.1 }}
+                  className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-ink"
+                >
+                  <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="#F6F4EF" strokeWidth="2" aria-hidden="true">
+                    <m.path
+                      d="M5 12.5l4.5 4.5L19 7.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      initial={{ pathLength: 0 }}
+                      animate={{ pathLength: 1 }}
+                      transition={{ duration: 0.5, ease: EASE, delay: 0.3 }}
+                    />
+                  </svg>
+                </m.span>
+                <p className="mt-5 font-serif text-2xl text-ink">Thanks, your message is on its way.</p>
+                <p className="mt-2 text-ink-soft">I&apos;ll reply to the email address you gave.</p>
+                <button type="button" onClick={() => setStatus('idle')} className="btn btn-secondary mt-7">
+                  <Roll text="Send another message" />
                 </button>
               </m.div>
             ) : (
-              <m.form key="form" {...swap} onSubmit={handleSubmit} noValidate className="space-y-5">
-                <AnimatePresence initial={false}>
-                  {status === 'error' && (
-                    <m.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.3, ease: EASE }}
-                      className="overflow-hidden"
-                    >
-                      <div className="rounded-md border border-accent/40 bg-accent/5 p-4 text-[15px] text-ink">
-                        <p>
-                          Sorry, the message didn&apos;t go through. Please try again, or email me directly at{' '}
-                          <a className="link" href={`mailto:${profile.email}`}>
-                            {profile.email}
-                          </a>
-                          .
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setStatus('idle')}
-                          className="mt-3 cursor-pointer text-sm font-medium text-accent underline underline-offset-3"
-                        >
-                          Dismiss
-                        </button>
-                      </div>
-                    </m.div>
-                  )}
-                </AnimatePresence>
+              <m.form key="form" {...swap} onSubmit={handleSubmit} noValidate>
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="font-serif text-2xl font-semibold text-ink">Send a message</h3>
+                  <span className="text-sm text-ink-muted">All fields required</span>
+                </div>
+
+                <div className={`reveal-rows ${status === 'error' ? 'is-open' : ''}`}>
+                  <div>
+                    <div className="mt-5 rounded-lg border border-accent/30 bg-accent/5 p-4 text-[15px] text-ink">
+                      <p>
+                        Sorry, the message didn&apos;t go through. Please try again, or email me directly at{' '}
+                        <a className="link" href={`mailto:${profile.email}`}>
+                          {profile.email}
+                        </a>
+                        .
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setStatus('idle')}
+                        className="mt-3 cursor-pointer text-sm font-medium text-accent underline underline-offset-3"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                </div>
 
                 <div hidden aria-hidden="true">
                   <label htmlFor="company_website">Leave this empty</label>
@@ -237,78 +273,75 @@ export const Contact = () => {
                   />
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <label htmlFor="contact-name" className="text-[15px] font-medium text-ink">
-                      Your name
-                    </label>
-                    <input
-                      ref={nameRef}
-                      id="contact-name"
-                      name="name"
-                      type="text"
-                      autoComplete="name"
-                      required
-                      aria-invalid={!!fieldErrors.name}
-                      aria-describedby={fieldErrors.name ? 'name-error' : undefined}
-                      value={formData.name}
-                      onChange={handleChange}
-                      className={fieldClass(!!fieldErrors.name)}
-                    />
-                    {fieldError('name-error', fieldErrors.name)}
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-email" className="text-[15px] font-medium text-ink">
-                      Your email
-                    </label>
-                    <input
-                      ref={emailRef}
-                      id="contact-email"
-                      name="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      aria-invalid={!!fieldErrors.email}
-                      aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                      value={formData.email}
-                      onChange={handleChange}
-                      className={fieldClass(!!fieldErrors.email)}
-                    />
-                    {fieldError('email-error', fieldErrors.email)}
-                  </div>
+                <div className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
+                  <Field
+                    id="contact-name"
+                    name="name"
+                    label="Your name"
+                    autoComplete="name"
+                    required
+                    inputRef={nameRef}
+                    value={formData.name}
+                    onChange={handleChange}
+                    error={fieldErrors.name}
+                  />
+                  <Field
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    label="Your email"
+                    autoComplete="email"
+                    inputMode="email"
+                    required
+                    inputRef={emailRef}
+                    value={formData.email}
+                    onChange={handleChange}
+                    error={fieldErrors.email}
+                  />
                 </div>
 
-                <div>
-                  <label htmlFor="contact-message" className="text-[15px] font-medium text-ink">
-                    Message
-                  </label>
-                  <textarea
-                    ref={messageRef}
+                <div className="mt-3">
+                  <Field
+                    as="textarea"
                     id="contact-message"
                     name="message"
-                    rows={5}
+                    label="What would you like to talk about?"
+                    rows={4}
                     required
-                    aria-invalid={!!fieldErrors.message}
-                    aria-describedby={fieldErrors.message ? 'message-error' : undefined}
+                    inputRef={messageRef}
                     value={formData.message}
                     onChange={handleChange}
-                    className={`${fieldClass(!!fieldErrors.message)} resize-y`}
+                    error={fieldErrors.message}
+                    footer={
+                      <span
+                        aria-hidden="true"
+                        className={`shrink-0 pt-2 font-mono text-xs tabular-nums transition-colors ${
+                          nearLimit ? 'text-accent' : 'text-ink-muted'
+                        }`}
+                      >
+                        {formData.message.length} / {MESSAGE_LIMIT}
+                      </span>
+                    }
                   />
-                  {fieldError('message-error', fieldErrors.message)}
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={status === 'submitting' || cooldown}
-                  className="btn btn-primary disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <Roll text={buttonLabel} />
-                </button>
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
+                  <p className="text-sm text-ink-muted">Goes straight to my inbox.</p>
+                  <Magnetic>
+                    <button
+                      type="submit"
+                      disabled={submitting || cooldown}
+                      className="btn btn-primary min-w-[10rem] px-6 py-3 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {submitting && <Spinner />}
+                      <Roll text={submitting ? 'Sending' : cooldown ? 'Sent' : 'Send message'} />
+                    </button>
+                  </Magnetic>
+                </div>
               </m.form>
             )}
           </AnimatePresence>
-        </m.div>
+        </ScrollSlide>
       </div>
     </Section>
   );

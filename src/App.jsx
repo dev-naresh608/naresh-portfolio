@@ -21,7 +21,14 @@ const CURTAIN_EASE = [0.76, 0, 0.24, 1];
 // While the curtain covers the screen, jump the new page to the top
 // (unless the link points at a section, which ScrollToTop handles).
 const resetScroll = () => {
-  if (!window.location.hash) scrollToTarget(0, { immediate: true });
+  if (window.location.hash) return;
+  scrollToTarget(0, { immediate: true });
+  // Safety net for the next two frames, in case anything restores an older position.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (!window.location.hash && window.scrollY > 0) scrollToTarget(0, { immediate: true });
+    }),
+  );
 };
 
 const AnimatedRoutes = () => {

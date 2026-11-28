@@ -43,7 +43,8 @@ src/
   services/email.service.js EmailJS call with a 12 second timeout
 public/
   Naresh_Resume.pdf         the file people download from the site
-  naresh-chaudhary.jpg      profile photo used on the home page
+  og-image.png              image shown when the site link is shared
+  favicon.*, apple-touch-icon.png   NC monogram icons
 ```
 
 To change text on the site, edit the files in `src/data/`. Links, email, phone and location are in `src/config/site.config.js`.

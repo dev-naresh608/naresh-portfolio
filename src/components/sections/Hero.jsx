@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { m, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { m, useMotionValue, useScroll, useSpring, useTransform } from 'motion/react';
+import { useLiteMotion } from '../../lib/useLiteMotion';
 import { profile } from '../../data/profile';
 import { EASE, enterWhen } from '../../lib/motion';
 import { useIntroDone } from '../../lib/intro';
@@ -19,14 +20,14 @@ const facts = [
 
 export const Hero = () => {
   const ref = useRef(null);
-  const reduce = useReducedMotion();
+  const lite = useLiteMotion();
   const play = useIntroDone();
 
   // Scrolling away: the headline drifts up faster than the page and fades.
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const headlineY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -160]);
-  const headlineOpacity = useTransform(scrollYProgress, [0, 0.85], reduce ? [1, 1] : [1, 0.1]);
-  const topY = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [0, -80]);
+  const headlineY = useTransform(scrollYProgress, [0, 1], lite ? [0, 0] : [0, -160]);
+  const headlineOpacity = useTransform(scrollYProgress, [0, 0.85], lite ? [1, 1] : [1, 0.1]);
+  const topY = useTransform(scrollYProgress, [0, 1], lite ? [0, 0] : [0, -80]);
 
   // A soft warm light that follows the mouse around the hero.
   const glowX = useMotionValue(900);
@@ -35,7 +36,7 @@ export const Hero = () => {
   const gy = useSpring(glowY, { stiffness: 50, damping: 18 });
 
   const onPointerMove = (e) => {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return;
+    if (lite || e.pointerType !== 'mouse' || !ref.current) return;
     const box = ref.current.getBoundingClientRect();
     glowX.set(e.clientX - box.left);
     glowY.set(e.clientY - box.top);
@@ -52,16 +53,18 @@ export const Hero = () => {
       <div className="container-page pb-20 pt-12 sm:pb-24 sm:pt-20 lg:pt-24">
         <m.div style={{ y: topY }}>
           <m.div {...enterWhen(play, 0)} className="flex items-center gap-4">
-            <m.img
-              src={profile.photo}
-              alt=""
-              width="56"
-              height="56"
+            {/* Monogram avatar in the site's colours (no photo). */}
+            <m.div
+              aria-hidden="true"
               initial={{ clipPath: 'circle(0% at 50% 50%)', scale: 1.35 }}
               animate={play ? { clipPath: 'circle(50% at 50% 50%)', scale: 1 } : undefined}
               transition={{ duration: 1.1, ease: EASE, delay: 0.1 }}
-              className="h-14 w-14 rounded-full object-cover ring-1 ring-line"
-            />
+              className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink ring-1 ring-line"
+            >
+              <span className="absolute inset-0 bg-[radial-gradient(circle_at_28%_24%,rgba(226,135,95,0.6),transparent_62%)]" />
+              <span className="absolute bottom-2.5 right-2.5 h-1.5 w-1.5 rounded-full bg-accent-bright" />
+              <span className="relative font-serif text-lg font-semibold tracking-tight text-paper">NC</span>
+            </m.div>
             <div>
               <h1 id="intro-heading" className="font-medium text-ink">
                 Naresh Chaudhary
