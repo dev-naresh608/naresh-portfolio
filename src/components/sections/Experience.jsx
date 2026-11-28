@@ -69,7 +69,7 @@ const Timeline = ({ roles }) => {
 };
 
 export const Experience = () => (
-  <Section id="experience" title="Experience">
+  <Section id="experience" title="Experience" ghost="Work">
     <div className="space-y-16">
       {experience.map((job) => (
         <article key={job.company}>

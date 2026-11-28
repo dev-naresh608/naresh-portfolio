@@ -1,13 +1,20 @@
 import { useRef } from 'react';
 import { m, useInView } from 'motion/react';
 import { Section } from '../common/Section';
-import { Stagger, StaggerItem } from '../common/Reveal';
+import { ScrollSlide } from '../common/ScrollSlide';
 import { DropText } from '../common/DropText';
 import { Typewriter } from '../common/Typewriter';
 import { CountUp } from '../common/CountUp';
 import { education, certifications } from '../../data/education';
 import { EASE, revealFrom } from '../../lib/motion';
 import { useParallax } from '../../lib/useParallax';
+
+// Certification rows come in from alternating sides: right, left, right.
+const ROW_ORIGINS = [
+  { x: 220, y: 20, rotate: 2 },
+  { x: -220, y: 20, rotate: -2 },
+  { x: 220, y: 20, rotate: 2 },
+];
 
 const word = {
   hidden: { opacity: 0, y: '0.6em', filter: 'blur(4px)' },
@@ -85,21 +92,22 @@ export const Education = () => {
       <m.h3 {...revealFrom('right', 0, 80)} className="mt-16 text-[15px] font-semibold text-ink">
         Certifications and activities
       </m.h3>
-      <Stagger as="ul" stagger={0.08} className="mt-4 border-t border-line">
-        {certifications.map((item) => (
-          <StaggerItem
-            as="li"
-            key={item.title}
-            className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
-          >
-            <div>
-              <p className="font-medium text-ink">{item.title}</p>
-              <p className="mt-0.5 text-[15px] text-ink-muted">{item.detail}</p>
-            </div>
-            <p className="shrink-0 text-sm tabular-nums text-ink-muted">{item.date}</p>
-          </StaggerItem>
+      <ul className="mt-4 border-t border-line">
+        {certifications.map((item, i) => (
+          <li key={item.title}>
+            <ScrollSlide
+              from={ROW_ORIGINS[i % ROW_ORIGINS.length]}
+              className="flex flex-col gap-1 border-b border-line py-5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+            >
+              <div>
+                <p className="font-medium text-ink">{item.title}</p>
+                <p className="mt-0.5 text-[15px] text-ink-muted">{item.detail}</p>
+              </div>
+              <p className="shrink-0 text-sm tabular-nums text-ink-muted">{item.date}</p>
+            </ScrollSlide>
+          </li>
         ))}
-      </Stagger>
+      </ul>
     </Section>
   );
 };

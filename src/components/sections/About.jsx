@@ -8,7 +8,7 @@ const lead =
   'Pages slow down, requests fail, and things that worked on a laptop break after deploy. That gap between “it’s built” and “it works reliably” is where I like to work.';
 
 export const About = () => (
-  <Section id="about" title="About">
+  <Section id="about" title="About" ghost="Story">
     <div className="max-w-[44rem]">
       <ScrubText text={lead} className="font-serif text-[1.65rem] leading-snug text-ink sm:text-[2.1rem] sm:leading-[1.25]" />
 

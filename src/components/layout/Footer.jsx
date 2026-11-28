@@ -1,9 +1,11 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { m } from 'motion/react';
 import { SocialIcons } from '../common/SocialIcons';
 import { profile } from '../../data/profile';
 import { scrollToTarget } from '../../lib/smoothScroll';
 import { EASE } from '../../lib/motion';
+import { useParallax } from '../../lib/useParallax';
 
 const NAME = 'Naresh Chaudhary';
 
@@ -14,6 +16,10 @@ const letter = {
 
 export const Footer = () => {
   const year = new Date().getFullYear();
+  const markRef = useRef(null);
+  // The big name also drifts up and across into place as the page bottoms out.
+  const markY = useParallax(markRef, 90, 0, { offset: ['start end', 'end 90%'] });
+  const markX = useParallax(markRef, '-3%', '0%', { offset: ['start end', 'end 90%'], rest: '0%' });
 
   return (
     <footer className="overflow-hidden border-t border-line">
@@ -28,7 +34,8 @@ export const Footer = () => {
       </div>
 
       {/* The big name rises letter by letter when the bottom of the page comes into view. */}
-      <div className="container-page">
+      <div ref={markRef} className="container-page">
+        <m.div style={{ y: markY, x: markX }}>
         <m.p
           aria-hidden="true"
           initial="hidden"
@@ -45,6 +52,7 @@ export const Footer = () => {
             </span>
           ))}
         </m.p>
+        </m.div>
       </div>
 
       <div className="mt-6 border-t border-line">

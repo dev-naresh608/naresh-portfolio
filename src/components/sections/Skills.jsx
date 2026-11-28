@@ -41,7 +41,7 @@ const cardClass =
 
 // Each card travels in from its own direction and settles as you scroll.
 export const Skills = () => (
-    <Section id="skills" title="Skills">
+    <Section id="skills" title="Skills" ghost="Stack">
       <div className="grid gap-5 md:grid-cols-2">
         {skillGroups.map((group, i) => (
           <ScrollSlide

@@ -175,7 +175,7 @@ export const Contact = () => {
   const nearLimit = formData.message.length > MESSAGE_LIMIT * 0.9;
 
   return (
-    <Section id="contact" title="Contact">
+    <Section id="contact" title="Contact" ghost="Say hi">
       <div className="grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <ScrollSlide from={{ x: -220, y: 40, rotate: -4 }}>
           <p className="text-[17px] leading-relaxed text-ink-soft">
