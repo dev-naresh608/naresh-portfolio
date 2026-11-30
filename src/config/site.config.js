@@ -4,7 +4,7 @@ const env = import.meta.env;
 // Only the EmailJS keys are read from the environment.
 export const siteConfig = Object.freeze({
   site: {
-    url: 'https://naresh-portfolio-lime.vercel.app',
+    url: 'https://dev-naresh608.web.app',
     name: 'Naresh Chaudhary',
     role: 'Software Developer',
   },

@@ -1,6 +1,6 @@
 # Naresh Chaudhary, Portfolio
 
-My personal site: [naresh-portfolio-lime.vercel.app](https://naresh-portfolio-lime.vercel.app)
+My personal site: [dev-naresh608.web.app](https://dev-naresh608.web.app)
 
 It has a short intro, my work experience, three projects (SupplyNest, Novexa, EdgeSync), skills, education, a contact form, a web version of my resume and a longer write-up on how SupplyNest's backend is built.
 
@@ -11,10 +11,11 @@ It has a short intro, my work experience, three projects (SupplyNest, Novexa, Ed
 - Tailwind CSS 4
 - Motion for animation (loaded as a separate chunk) and Lenis for smooth scrolling
 - EmailJS for the contact form
+- Hosted on Firebase Hosting
 
 ## UI styles
 
-A "Style" button (bottom right) switches the whole site between six looks: Classic, Glass, Water, Soft (neumorphism), Brutal and Aurora. Each switch plays its own full-screen effect, and the choice is remembered in the browser.
+A "Style" button (on the right edge) switches the whole site between six looks: Classic, Water, Brutal, Glass, Soft (neumorphism) and Aurora. Each switch plays its own full-screen effect, and the choice is remembered in the browser.
 
 - `src/lib/theme.js` holds the list of styles and the current choice.
 - `src/themes.css` has one block per style, keyed on `<html data-theme="...">`. It re-points the colour tokens and restyles shared pieces (`.surface` cards, `.site-header`, the dark Projects panel, buttons, chips, form fields).
@@ -23,7 +24,6 @@ A "Style" button (bottom right) switches the whole site between six looks: Class
 To add a style: add an entry to `THEMES` in `theme.js`, a block in `themes.css`, and (optionally) a backdrop and a switch effect.
 
 Every animation respects the visitor's "reduce motion" setting: the intro, smooth scrolling, parallax and the custom cursor switch off, and content simply appears.
-- Deployed on Vercel
 
 ## Running it locally
 
@@ -90,7 +90,18 @@ These are EmailJS public keys, which are meant to be used in the browser. Restri
 | `/Naresh_Resume.html` | Redirects to `/resume` (old link) |
 | anything else | 404 page |
 
-`vercel.json` rewrites every other path to `index.html` so client-side routes work on refresh.
+`firebase.json` rewrites every other path to `index.html` so client-side routes work on refresh.
+
+## Deploying
+
+The site is hosted on Firebase Hosting (project `naresh-firebase`, site `dev-naresh608`):
+
+```bash
+npm run build
+firebase deploy --only hosting
+```
+
+`firebase.json` also redirects the old resume link, caches the hashed files in `dist/assets/` for a year and serves pages with `no-cache`, so a new deploy shows up straight away.
 
 ## Contact
 

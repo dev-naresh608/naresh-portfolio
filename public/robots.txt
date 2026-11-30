@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://naresh-portfolio-lime.vercel.app/sitemap.xml
+Sitemap: https://dev-naresh608.web.app/sitemap.xml

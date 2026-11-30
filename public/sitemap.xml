@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://naresh-portfolio-lime.vercel.app/</loc>
+    <loc>https://dev-naresh608.web.app/</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://naresh-portfolio-lime.vercel.app/resume</loc>
+    <loc>https://dev-naresh608.web.app/resume</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://naresh-portfolio-lime.vercel.app/projects/supplynest</loc>
+    <loc>https://dev-naresh608.web.app/projects/supplynest</loc>
     <lastmod>2026-11-28</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
